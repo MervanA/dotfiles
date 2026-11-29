@@ -12,6 +12,11 @@ set fileencodings=utf-8,latin1
 set fileformats=unix,dos,mac
 scriptencoding utf-8
 
+" XDG runtimepath so ~/.config/vim/colors/, syntax/, ftplugin/ are discovered natively
+set runtimepath^=~/.config/vim
+set runtimepath+=~/.config/vim/after
+let &packpath = &runtimepath
+
 " Enable syntax highlighting and filetype detection
 syntax enable
 filetype plugin indent on
