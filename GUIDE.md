@@ -232,7 +232,7 @@ Designed for low latency, true color accuracy, and zero external plugins.
 
 ### Status Bar & Borders
 - Top-mounted, transparent (`bg=default`) status bar harmonized with the Bash PS1 color palette:
-  - **Left:** `┌[session_name]` in yellow brackets with blue session name.
+  - **Left:** `[session_name]` in yellow brackets with blue session name.
   - **Center/Tabs:** Active tab in yellow `[#I:#W]`, inactive tabs in gray (`colour244`).
   - **Right:** Red dynamic IP, yellow date/time, green timezone.
   - **Pane Borders:** Simple lines—`yellow` for active pane, `colour244` for inactive panes.
