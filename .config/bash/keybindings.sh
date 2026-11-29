@@ -5,10 +5,12 @@
 # Assets directory for custom dircolors and inputrc
 _BASH_ASSETS="${XDG_CONFIG_HOME:-$HOME/.config}/bash/assets"
 
-# Custom dircolors
+# Custom dircolors (force Bourne syntax and guarantee no blue-on-green ow/tw blocks)
 if [[ -f "$_BASH_ASSETS/dircolors" ]] && command -v dircolors >/dev/null 2>&1; then
-    eval "$(dircolors "$_BASH_ASSETS/dircolors")"
+    eval "$(dircolors -b "$_BASH_ASSETS/dircolors" 2>/dev/null)" || true
 fi
+# Always override default RHEL/GNU blue-on-green (34;42) for world-writable/sticky dirs
+export LS_COLORS="${LS_COLORS:+${LS_COLORS}:}di=01;36:ow=01;33;04:tw=01;36;04:st=01;36"
 
 # Load custom inputrc file
 if [[ -f "$_BASH_ASSETS/inputrc" ]]; then

@@ -3,8 +3,6 @@
 #+ Eliminates unreadable dark-blue on black and jarring sticky/777 background blocks
 #+------------------------------------------------------------------------------+
 
-COLOR tty
-
 TERM *color*
 TERM alacritty*
 TERM ansi
