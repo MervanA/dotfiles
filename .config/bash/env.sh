@@ -14,8 +14,13 @@ mkdir -p "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_STATE_HOME" "$XDG_CACHE_HOME"
 # Clean & Deduplicated PATH assembly
 _prepend_path() {
     local dir="$1"
-    if [[ -d "$dir" ]] && [[ ":$PATH:" != *":$dir:"* ]]; then
-        PATH="$dir:$PATH"
+    if [[ -d "$dir" ]]; then
+        # Remove any existing occurrence so $dir is guaranteed to take top precedence
+        PATH=":${PATH}:"
+        PATH="${PATH//:${dir}:/:}"
+        PATH="${PATH#:}"
+        PATH="${PATH%:}"
+        PATH="${dir}${PATH:+:${PATH}}"
     fi
 }
 _append_path() {
