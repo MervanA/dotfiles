@@ -48,10 +48,21 @@ export VISUAL="vim"
 export EDITOR="vim"
 export PAGER="less"
 
-# Pager & Less settings (Custom colors for man and less)
+# Pager & Less settings (Auto-detect less >= 581 for --use-color; fallback to TERMCAP on older servers)
 export MANROFFOPT="-c"
-export LESS='-R --use-color -DEkR$DPwK$DSkW$Dd+Y$Dkw$DsYW$Du+G'
 export LESSCHARSET="utf-8"
+if command -v less >/dev/null 2>&1 && less -V 2>/dev/null | awk 'NR==1 {exit ($2+0 >= 581 ? 0 : 1)}'; then
+    export LESS='-R --use-color -DEkR$DPwK$DSkW$Dd+Y$Dkw$DsYW$Du+G'
+else
+    export LESS='-R'
+    export LESS_TERMCAP_mb=$'\e[1;31m'     # begin blink
+    export LESS_TERMCAP_md=$'\e[1;33m'     # begin bold (headings)
+    export LESS_TERMCAP_me=$'\e[0m'        # reset bold/blink
+    export LESS_TERMCAP_so=$'\e[1;33;40m'  # begin standout (search/status)
+    export LESS_TERMCAP_se=$'\e[0m'        # reset standout
+    export LESS_TERMCAP_us=$'\e[1;32m'     # begin underline (flags/vars)
+    export LESS_TERMCAP_ue=$'\e[0m'        # reset underline
+fi
 
 # Terminal & Colors
 export CLICOLOR=1
