@@ -1,0 +1,55 @@
+# ==============================================================================
+# env.sh - Environment Variables & XDG Standard Paths
+# ==============================================================================
+
+# XDG Base Directory Specification
+export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+export XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
+export XDG_STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
+export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
+
+# Ensure standard user directories exist
+mkdir -p "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_STATE_HOME" "$XDG_CACHE_HOME" "$HOME/.local/bin" 2>/dev/null
+
+# Clean & Deduplicated PATH assembly
+_add_to_path() {
+    local dir="$1"
+    if [[ -d "$dir" ]] && [[ ":$PATH:" != *":$dir:"* ]]; then
+        PATH="$dir:$PATH"
+    fi
+}
+_add_to_path "$HOME/.local/bin"
+_add_to_path "$HOME/bin"
+export PATH
+unset -f _add_to_path
+
+# Default Programs
+export VISUAL="vim"
+export EDITOR="vim"
+export PAGER="less"
+
+# Pager & Less settings (Custom colors for man and less)
+export MANROFFOPT="-c"
+export LESS='-R --use-color -DEkR$DPwK$DSkW$Dd+Y$Dkw$DsYW$Du+G'
+export LESSCHARSET="utf-8"
+
+# Terminal & Colors
+export CLICOLOR=1
+if [[ "$TERM" != *"256color"* && "$TERM" != "screen"* && "$TERM" != "xterm"* ]]; then
+    export TERM="xterm-256color"
+fi
+
+# Locale settings (UTF-8 priority)
+if [[ -z "${LANG:-}" ]]; then
+    export LANG="en_US.UTF-8"
+    export LC_ALL="en_US.UTF-8"
+fi
+
+# Shell History Settings (Preserved from original exports)
+export HISTSIZE='100000'
+export HISTFILESIZE='100000'
+export HISTFILE="$XDG_STATE_HOME/bash/history"
+mkdir -p "$XDG_STATE_HOME/bash" 2>/dev/null
+export HISTCONTROL='ignoreboth:erasedups'
+export HISTTIMEFORMAT='%F %T '
+export HISTIGNORE='=ls *:rm *:sudo ls *:bg:fg:history*:exit:clear:cd:..'

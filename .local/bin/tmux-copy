@@ -1,0 +1,24 @@
+#!/usr/bin/env sh
+# ==============================================================================
+# tmux-copy - Multi-Platform System Clipboard Sink
+# ==============================================================================
+# Seamlessly pipes standard input into the host OS clipboard:
+# - WSL (Windows Terminal / PowerShell) -> clip.exe
+# - Wayland -> wl-copy
+# - X11 -> xclip
+# - macOS -> pbcopy
+# - Remote SSH -> graceful no-op (Tmux OSC 52 handles it via terminal escapes)
+# ==============================================================================
+
+if command -v clip.exe >/dev/null 2>&1; then
+    exec clip.exe
+elif command -v wl-copy >/dev/null 2>&1; then
+    exec wl-copy
+elif command -v xclip >/dev/null 2>&1; then
+    exec xclip -in -selection clipboard
+elif command -v pbcopy >/dev/null 2>&1; then
+    exec pbcopy
+else
+    # Fallback: discard stdin since Tmux set-clipboard (OSC 52) handles remote terminals
+    exec cat >/dev/null
+fi

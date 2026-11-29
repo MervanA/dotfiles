@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# .config/bash/bashrc - Modern, Modular & Portable Interactive Bash Setup
+# ==============================================================================
+
+# If not running interactively, don't do anything (avoids scp/rsync issues)
+[[ $- != *i* ]] && return
+
+# Source system-wide definitions if present
+for sys_bashrc in /etc/bash.bashrc /etc/bashrc; do
+    if [[ -f "$sys_bashrc" ]]; then
+        # shellcheck source=/dev/null
+        source "$sys_bashrc"
+        break
+    fi
+done
+
+# Shell Options (shopt)
+shopt -s checkwinsize 2>/dev/null        # Auto update lines/columns on resize
+shopt -s histappend 2>/dev/null          # Append history rather than overwriting
+shopt -s cmdhist 2>/dev/null             # Save multi-line commands as one
+shopt -s histreedit 2>/dev/null          # Re-edit failing history expansions
+shopt -s histverify 2>/dev/null          # Re-edit history expansion results
+shopt -s lithist 2>/dev/null             # Save multi-line commands with newlines
+shopt -s globstar 2>/dev/null            # Enable ** recursive globbing (Bash 4+)
+shopt -s cdspell 2>/dev/null             # Minor typo correction for cd
+shopt -s dirspell 2>/dev/null            # Minor typo correction for directory completion
+shopt -s no_empty_cmd_completion 2>/dev/null # Don't search path on empty tab
+shopt -s autocd 2>/dev/null                  # Auto-cd into directory without typing cd
+set -o noclobber 2>/dev/null             # Prevent accidental file overwrite on > redirect
+
+# Locate the bash config directory (works whether symlinked or sourced directly)
+BASH_CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/bash"
+if [[ ! -d "$BASH_CONFIG_DIR" ]]; then
+    BASH_CONFIG_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+fi
+
+# Load modular configurations in deterministic order
+for module in env.sh keybindings.sh aliases.sh functions.sh bookmarks.sh tools.sh prompt.sh; do
+    if [[ -f "$BASH_CONFIG_DIR/$module" ]]; then
+        # shellcheck source=/dev/null
+        source "$BASH_CONFIG_DIR/$module"
+    fi
+done
+
+# Optional: Host-specific unversioned custom overrides
+if [[ -f "$HOME/.bashrc.local" ]]; then
+    # shellcheck source=/dev/null
+    source "$HOME/.bashrc.local"
+fi

@@ -1,0 +1,144 @@
+#+------------------------------------------------------------------------------+
+#+ High-Visibility, Modern & Readable dircolors for Dark Terminals              +
+#+ Eliminates unreadable dark-blue on black and jarring sticky/777 background blocks
+#+------------------------------------------------------------------------------+
+
+COLOR tty
+
+TERM *color*
+TERM alacritty*
+TERM ansi
+TERM console
+TERM gnome*
+TERM konsole*
+TERM linux*
+TERM rxvt*
+TERM screen*
+TERM st*
+TERM terminator
+TERM tmux*
+TERM vt100
+TERM xterm*
+
+# Global Attributes
+# 00=none, 01=bold, 04=underscore, 05=blink, 07=reverse, 08=concealed
+# Colors: 30=black, 31=red, 32=green, 33=yellow, 34=blue, 35=magenta, 36=cyan, 37=white
+# Bright: 90=gray, 91=bright red, 92=bright green, 93=bright yellow, 94=bright blue, 95=bright magenta, 96=bright cyan, 97=bright white
+
+RESET                   0           # Reset all attributes
+NORMAL                  00          # Regular files
+FILE                    00          # Regular files
+DIR                     01;36       # Directories: Bright Cyan (bold, high-contrast, perfectly visible)
+LINK                    01;35       # Symbolic links: Bright Magenta
+MULTIHARDLINK           00;36       # Multi-hardlink files: Cyan
+FIFO                    40;33       # Pipe: Yellow on default background
+SOCK                    01;35       # Socket: Bold Magenta
+DOOR                    01;35       # Door
+BLK                     40;33;01    # Block device: Bold Yellow
+CHR                     40;33;01    # Character device: Bold Yellow
+ORPHAN                  01;31       # Broken symlink: Bold Red (no blinking)
+MISSING                 01;31       # Missing target: Bold Red
+SETUID                  37;41       # Setuid: White on Red
+SETGID                  30;43       # Setgid: Black on Yellow
+CAPABILITY              30;41       # File with capability
+EXEC                    01;32       # Executables: Bold Green (standard, readable)
+
+# Fix for annoying permission 777 / sticky directories (NO blinding backgrounds)
+STICKY_OTHER_WRITABLE   01;36;04    # Sticky + other-writable: Bold Cyan with underline
+OTHER_WRITABLE          01;33;04    # Other-writable: Bold Yellow with underline
+STICKY                  01;36       # Sticky: Bold Cyan
+
+#+------------------------------------------------------------------------------+
+#+ Executables & Scripts (Green)                                                +
+#+------------------------------------------------------------------------------+
+.cmd                    01;32
+.exe                    01;32
+.com                    01;32
+.btm                    01;32
+.bat                    01;32
+.sh                     01;32
+.bash                   01;32
+.zsh                    01;32
+.py                     01;32
+.pl                     01;32
+.pm                     01;32
+.rb                     01;32
+.php                    01;32
+.awk                    01;32
+
+#+------------------------------------------------------------------------------+
+#+ Archives & Compressed (Red / Orange)                                         +
+#+------------------------------------------------------------------------------+
+.tar                    01;31
+.tgz                    01;31
+.arj                    01;31
+.taz                    01;31
+.lzh                    01;31
+.lzma                   01;31
+.tlz                    01;31
+.txz                    01;31
+.zip                    01;31
+.z                      01;31
+.Z                      01;31
+.dz                     01;31
+.gz                     01;31
+.lz                     01;31
+.xz                     01;31
+.zst                    01;31
+.tzst                   01;31
+.bz2                    01;31
+.bz                     01;31
+.tbz                    01;31
+.tbz2                   01;31
+.tz                     01;31
+.deb                    01;31
+.rpm                    01;31
+.jar                    01;31
+.war                    01;31
+.ear                    01;31
+.rar                    01;31
+.7z                     01;31
+.iso                    01;31
+.img                    01;31
+
+#+------------------------------------------------------------------------------+
+#+ Documentation & Plain Text (Warm Yellow / Normal)                            +
+#+------------------------------------------------------------------------------+
+.txt                    00
+.md                     00;33
+.rst                    00;33
+.log                    00;90       # Logs: Gray/Muted
+.pdf                    00;31
+.doc                    00;34
+.docx                   00;34
+.xls                    00;32
+.xlsx                   00;32
+.csv                    00;32
+.json                   00;33
+.yaml                   00;33
+.yml                    00;33
+.xml                    00;33
+.conf                   00;36
+.cfg                    00;36
+.ini                    00;36
+
+#+------------------------------------------------------------------------------+
+#+ Media Files (Yellow / Blue / Magenta)                                        +
+#+------------------------------------------------------------------------------+
+.jpg                    00;35
+.jpeg                   00;35
+.gif                    00;35
+.bmp                    00;35
+.pbm                    00;35
+.png                    00;35
+.svg                    00;35
+.mp3                    00;34
+.wav                    00;34
+.ogg                    00;34
+.flac                   00;34
+.mp4                    01;35
+.mkv                    01;35
+.avi                    01;35
+.mov                    01;35
+
+# vim: filetype=dircolors

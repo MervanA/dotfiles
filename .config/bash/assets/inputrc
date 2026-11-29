@@ -1,0 +1,39 @@
+# This file controls the behaviour of readline input editing
+# @author MervanA@git
+# https://www.gnu.org/software/bash/manual/html_node/Readline-Init-File-Syntax.html#Readline-Init-File-Syntax
+#
+# vi mode and other keyboard centric options will be put in bashrc for simpler reconfiguration
+#
+
+# First, include any system-wide bindings and variable
+# assignments from /etc/Inputrc
+$include /etc/inputrc
+
+set meta-flag on
+set input-meta on
+set output-meta on
+set convert-meta off
+
+set bell-style visible
+set expand-tilde on
+set visible-stats on
+set colored-completion-prefix off
+set colored-stats on
+
+set horizontal-scroll-mode off
+set page-completions on
+set print-completions-horizontally off
+
+set completion-prefix-display-length 2
+set completion-query-items 15
+set completion-display-width 4
+set completion-ignore-case on
+
+set mark-directories on
+set mark-symlinked-directories on
+set match-hidden-files on
+
+set show-all-if-ambiguous on
+set show-all-if-unmodified on
+
+set skip-completed-text on

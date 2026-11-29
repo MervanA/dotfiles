@@ -1,0 +1,23 @@
+# Private and credential configurations
+.moshellrc
+*.local
+*.local.*
+!.local/
+.env
+.env.*
+
+# Legacy local folders & precompiled binaries (not part of the modern tree)
+.dotfiles/
+.vim/
+.local/bin/tmux
+
+# Backup and temp files
+.dotfiles_backup/
+*~
+*.swp
+*.swo
+*.bak
+
+# OS metadata
+.DS_Store
+Thumbs.db

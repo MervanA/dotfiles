@@ -1,11 +1,10 @@
-# .bash_profile
+#!/usr/bin/env bash
+# ==============================================================================
+# ~/.bash_profile - Login Shell Bootstrap
+# ==============================================================================
 
-# source .bashrc for interactive login shells
-if [ -n "$BASH_VERSION" ]; then
-    # include .bashrc if it exists
-    if [ -f "$HOME/.bashrc" ]; then
-	# shellcheck source=/dev/null
-	source "${HOME}/.bashrc"
-    fi
+# Ensure ~/.bashrc is loaded for login shells
+if [[ -f "$HOME/.bashrc" ]]; then
+    # shellcheck source=/dev/null
+    source "$HOME/.bashrc"
 fi
-# User specific environment and startup programs

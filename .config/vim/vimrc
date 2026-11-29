@@ -1,0 +1,242 @@
+" ==============================================================================
+" .config/vim/vimrc - Modern, Zero-Dependency, Portable Vim Configuration
+" ==============================================================================
+
+" ------------------------------------------------------------------------------
+" 1. General & Encoding
+" ------------------------------------------------------------------------------
+set nocompatible
+set encoding=utf-8
+set fileencoding=utf-8
+set fileencodings=utf-8,latin1
+set fileformats=unix,dos,mac
+scriptencoding utf-8
+
+" Enable syntax highlighting and filetype detection
+syntax enable
+filetype plugin indent on
+
+" Set Leader key to Space
+let mapleader = " "
+let maplocalleader = " "
+
+" ------------------------------------------------------------------------------
+" 2. Appearance & Colors
+" ------------------------------------------------------------------------------
+" Enable true color support if terminal supports it
+if has("termguicolors")
+    " Fix for tmux true color pass-through
+    let &t_8f = "\<Esc>[38;2;%lu;%lu;%lum"
+    let &t_8b = "\<Esc>[48;2;%lu;%lu;%lum"
+    set termguicolors
+endif
+
+set background=dark
+set number relativenumber       " Hybrid line numbers (great for relative jumps)
+set numberwidth=4
+set signcolumn=yes              " Always draw sign column to prevent layout shifts
+set cursorline                  " Highlight current line
+set showmatch                   " Highlight matching brackets [{()}]
+set matchtime=2
+set laststatus=2                " Always show statusline
+set showcmd                     " Show partial command in bottom bar
+set showmode                    " Handled cleanly in custom statusline below
+set ruler                       " Show cursor position
+set scrolloff=8                 " Keep 8 lines above/below cursor when scrolling
+set sidescrolloff=8
+set display+=lastline
+set list                        " Show invisible characters cleanly
+set listchars=tab:→\ ,trail:•,extends:›,precedes:‹,nbsp:␣
+
+" Cursor shape switching in terminal:
+" Beam in insert mode, Block in normal mode
+let &t_SI = "\<Esc>[6 q"
+let &t_EI = "\<Esc>[2 q"
+
+" ------------------------------------------------------------------------------
+" 3. Indentation & Formatting
+" ------------------------------------------------------------------------------
+set autoindent
+set smartindent
+set tabstop=4
+set softtabstop=4
+set shiftwidth=4
+set expandtab                   " Use spaces instead of tabs
+set smarttab
+set wrap                        " Soft wrap long lines
+set linebreak                   " Break at words rather than mid-character
+set textwidth=0
+
+" ------------------------------------------------------------------------------
+" 4. Search & Replace
+" ------------------------------------------------------------------------------
+set ignorecase                  " Ignore case when searching...
+set smartcase                   " ...unless search term contains uppercase
+set incsearch                   " Show matches as you type
+set hlsearch                    " Highlight search results
+if has('nvim')
+    set inccommand=nosplit      " Real-time substitute preview in Neovim
+endif
+
+" ------------------------------------------------------------------------------
+" 5. Backup, Swap & Persistent Undo (XDG compliant)
+" ------------------------------------------------------------------------------
+let s:vim_state = expand('~/.local/state/vim')
+if !isdirectory(s:vim_state)
+    call mkdir(s:vim_state . '/undo', 'p')
+    call mkdir(s:vim_state . '/swap', 'p')
+    call mkdir(s:vim_state . '/backup', 'p')
+endif
+
+set undofile                    " Persistent undo history across reboots
+let &undodir = s:vim_state . '/undo'
+let &directory = s:vim_state . '/swap//'
+let &backupdir = s:vim_state . '/backup//'
+
+set nobackup
+set nowritebackup
+set autoread                    " Auto-reload file if changed outside Vim
+set autowrite                   " Auto-save buffer when switching
+set hidden                      " Allow switching buffers without saving first
+
+" ------------------------------------------------------------------------------
+" 6. Navigation, Splits & Performance
+" ------------------------------------------------------------------------------
+set splitbelow                  " New horizontal split opens below
+set splitright                  " New vertical split opens to the right
+set lazyredraw                  " Don't redraw during macros/registers
+set updatetime=250              " Faster completion and cursor hold events
+set timeoutlen=500
+set ttimeoutlen=10
+
+" Wildmenu command line completion
+set wildmenu
+set wildmode=longest:full,full
+set wildignore+=*.o,*.obj,*.dylib,*.so,*.bin
+set wildignore+=*.pyc,*.pyo,__pycache__
+set wildignore+=.git,.svn,.hg
+set wildignore+=*.zip,*.tar.gz,*.tar.bz2,*.rar,*.tar.xz
+set wildignore+=node_modules,target,build
+
+" Enable mouse support
+set mouse=a
+
+" System Clipboard integration if supported
+if has('clipboard')
+    set clipboard^=unnamed,unnamedplus
+endif
+
+" Seamless Clipboard Synchronization (Vim <-> Tmux <-> Host OS)
+function! s:SyncVimYank() abort
+    let l:reg = v:event.regname ==# '' ? '"' : v:event.regname
+    let l:content = getreg(l:reg)
+    if empty(l:content) | return | endif
+
+    " 1. Push to Tmux paste-buffer if running inside Tmux
+    if !empty($TMUX) && executable('tmux')
+        call system('tmux set-buffer -- ' . shellescape(l:content))
+    endif
+
+    " 2. Push to host OS clipboard via portable sink
+    let l:copy_cmd = expand('~/.local/bin/tmux-copy')
+    if filereadable(l:copy_cmd)
+        call system(l:copy_cmd, l:content)
+    elseif executable('clip.exe')
+        call system('clip.exe', l:content)
+    elseif executable('wl-copy')
+        call system('wl-copy', l:content)
+    elseif executable('xclip')
+        call system('xclip -in -selection clipboard', l:content)
+    endif
+endfunction
+
+if exists('##TextYankPost')
+    augroup SyncClipboard
+        autocmd!
+        autocmd TextYankPost * if v:event.operator ==# 'y' | call s:SyncVimYank() | endif
+    augroup END
+endif
+
+" ------------------------------------------------------------------------------
+" 7. Clean, Zero-Dependency Statusline
+" ------------------------------------------------------------------------------
+function! StatuslineMode()
+    let l:mode = mode()
+    if l:mode ==# 'n'  | return 'NORMAL'  | endif
+    if l:mode ==# 'i'  | return 'INSERT'  | endif
+    if l:mode ==# 'v'  | return 'VISUAL'  | endif
+    if l:mode ==# 'V'  | return 'V-LINE'  | endif
+    if l:mode ==# "\<C-v>" | return 'V-BLOCK' | endif
+    if l:mode ==# 'R'  | return 'REPLACE' | endif
+    if l:mode ==# 'c'  | return 'COMMAND' | endif
+    return l:mode
+endfunction
+
+set statusline=
+set statusline+=%#DiffAdd#\ %{StatuslineMode()}\ %#Normal#
+set statusline+=\ %f\ %m%r%h%w\                 " File path & flags
+set statusline+=%=                              " Right align divider
+set statusline+=%#Folded#\ %Y\ \|\ %{&ff}\ \|\ %{(&fenc!=''?&fenc:&enc)}\ 
+set statusline+=%#DiffChange#\ %3p%%\ \|\ %3l:%-2c\ %#Normal#
+
+" ------------------------------------------------------------------------------
+" 8. Key Mappings
+" ------------------------------------------------------------------------------
+" Clear search highlights with <leader>h
+nnoremap <silent> <leader>h :nohlsearch<CR>
+
+" Fast saving and quitting
+nnoremap <leader>w :w<CR>
+nnoremap <leader>q :q<CR>
+
+" Paste directly from Tmux buffer into Vim
+nnoremap <leader>p :put =system('tmux show-buffer 2>/dev/null')<CR>
+nnoremap <leader>P :put! =system('tmux show-buffer 2>/dev/null')<CR>
+
+" Window navigation with Ctrl + hjkl (no need for Ctrl-W first)
+nnoremap <C-h> <C-w>h
+nnoremap <C-j> <C-w>j
+nnoremap <C-k> <C-w>k
+nnoremap <C-l> <C-w>l
+
+" Buffer navigation
+nnoremap <leader>bn :bnext<CR>
+nnoremap <leader>bp :bprevious<CR>
+nnoremap <leader>bd :bdelete<CR>
+
+" Better visual mode indentation (stays in visual selection!)
+vnoremap < <gv
+vnoremap > >gv
+
+" Move lines up and down in visual mode
+vnoremap J :m '>+1<CR>gv=gv
+vnoremap K :m '<-2<CR>gv=gv
+
+" Keep cursor centered on page jumps & search
+nnoremap <C-d> <C-d>zz
+nnoremap <C-u> <C-u>zz
+nnoremap n nzzzv
+nnoremap N Nzzzv
+
+" Quick Terminal toggle inside Vim (Vim 8+ / Neovim)
+if has('terminal') || has('nvim')
+    nnoremap <leader>t :terminal<CR>
+    tnoremap <Esc> <C-\><C-n>
+endif
+
+" ------------------------------------------------------------------------------
+" 9. Power Helpers (Stock Vim 8/9 Compatible)
+" ------------------------------------------------------------------------------
+" Save file with sudo when opened without sudo permission: type :w!!
+cnoremap w!! execute 'silent! write !sudo tee % >/dev/null' <bar> edit!
+
+" Auto-restore cursor position when reopening a file
+augroup RestoreCursor
+    autocmd!
+    autocmd BufReadPost * if line("'\"") > 1 && line("'\"") <= line("$") && &ft !~# 'commit' | exe "normal! g'\"" | endif
+augroup END
+
+" View side-by-side diff between buffer and original saved file on disk (:DiffOrig)
+if !exists(':DiffOrig')
+    command DiffOrig vert new | set bt=nofile | r ++edit # | 0d_ | diffthis | wincmd p | diffthis
+endif
