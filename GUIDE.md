@@ -7,7 +7,7 @@ This document explains **every single file** in this repository—what it does, 
 ## Table of Contents
 
 1. [How Everything Connects (Startup Flow)](#1-how-everything-connects-startup-flow)
-2. [How Symlinks Work](#2-how-symlinks-work)
+2. [Copy Mode vs. Symlink Mode](#2-copy-mode-vs-symlink-mode)
 3. [Root Files (`install.sh`, `.bash_profile`, `.bashrc`, `.gitignore`)](#3-root-files)
 4. [Bash Configuration (`.config/bash/`)](#4-bash-configuration-configbash)
 5. [Tmux Configuration (`.config/tmux/tmux.conf`)](#5-tmux-configuration-configtmuxtmuxconf)
@@ -45,18 +45,14 @@ SSH / Login Shell
 
 ---
 
-## 2. How Symlinks Work
+## 2. Copy Mode vs. Symlink Mode
 
-Running `./install.sh` does **not** copy files into `$HOME`—it creates **symbolic links** (pointers):
+`install.sh` supports two deployment modes so it works seamlessly on both **offline servers** and your **main development machine**:
 
-```text
-~/.config/bash  ──►  <repo>/.config/bash
-~/.bashrc       ──►  <repo>/.bashrc
-```
+- **Default (`./install.sh` — Copy Mode):** Copies all real config files into `$HOME` and backs up existing files to `~/.dotfiles_backup/<timestamp>/`. Once finished, you can **delete the dropped `dotfiles/` folder** (or pass `./install.sh --clean` to delete it automatically) and everything stays 100% self-contained.
+- **Dev Box (`./install.sh --symlink` — Symlink Mode):** Creates symbolic links (`~/.config/bash ──► <repo>/.config/bash`) so editing files in the Git repo takes effect immediately without re-running `install.sh`.
 
-**What this means in practice:**
-- Editing a file inside the repository updates your live configuration **immediately**—there is only one physical file on disk.
-- Re-running `./install.sh` will show `[SKIP] ... already correctly linked`. That is normal and means the pointer is already active.
+In either mode:
 - To apply Bash changes in an already-open terminal, run `source ~/.bashrc`.
 - To apply Tmux changes in an active Tmux session, press <kbd>Ctrl-a</kbd> then <kbd>r</kbd>.
 
@@ -65,23 +61,22 @@ Running `./install.sh` does **not** copy files into `$HOME`—it creates **symbo
 ## 3. Root Files
 
 ### `install.sh`
-An idempotent, zero-dependency Bash installer that deploys the repository onto any Linux, WSL, or macOS machine.
+A zero-dependency Bash installer built for drag-and-drop server deployment.
 
-- **Safe backups:** If a target file already exists and is not already pointing to this repo, `install.sh` moves it to `~/.dotfiles_backup/<YYYYMMDD_HHMMSS>/` before creating the symlink. Nothing is ever silently overwritten.
-- **Dry-run mode:** `./install.sh --dry-run` prints every action it *would* take without modifying disk.
-- **State directories:** Automatically creates `~/.local/state/bash` and `~/.local/state/vim/{undo,swap,backup}` so history and persistent undo work on first launch.
-- **What it links:**
-  - `.config/bash`, `.config/tmux`, `.config/vim`, `.config/git` → `~/.config/...`
-  - `.bashrc`, `.bash_profile` → `~/...`
-  - `.config/vim/vimrc` → `~/.vimrc` (compatibility fallback for older Vim builds that ignore `~/.config/vim/vimrc`)
-  - `.local/bin/tmux-copy` → `~/.local/bin/tmux-copy`
+- **Copy by default:** Copies `.config/{bash,tmux,vim,git}`, `.bashrc`, `.bash_profile`, `.vimrc`, and `.local/bin/tmux-copy` into `$HOME` and sets `+x` on `tmux-copy` (important when files are uploaded via WinSCP/FAT).
+- **Safe backups:** Any existing file or directory at a destination is moved to `~/.dotfiles_backup/<YYYYMMDD_HHMMSS>/` before deploying. Nothing is silently overwritten.
+- **Self-cleanup (`--clean` / `-c`):** Copies everything into `$HOME` and then deletes the temporary drop folder. Includes hard safety guards: refuses to delete `$HOME`, `/`, or any folder containing `.git`.
+- **Symlink mode (`--symlink` / `-s`):** Creates live symlinks instead of copies (cannot be combined with `--clean`).
+- **Self-path guard:** Safely skips items if `src` and `dest` are the same path (prevents circular symlink loops if accidentally run directly inside `$HOME`).
+- **Dry-run mode (`--dry-run` / `-n`):** Prints every backup, copy/link, and cleanup action without modifying disk.
+- **State directories:** Automatically creates `~/.local/state/bash` and `~/.local/state/vim/{undo,swap,backup}`.
 
 ### `uninstall.sh`
-A safe, idempotent uninstaller that cleanly reverses `install.sh`.
+A safe uninstaller that cleanly reverses `install.sh` for both **copied** and **symlinked** installations.
 
-- **Strictly scoped:** Only removes symlinks whose `readlink` target points inside this repository. Real files, directories, or symlinks belonging to anything else are marked `[KEEP]` and never touched.
-- **Backup restoration:** Passing `--restore` (`-r`) automatically locates the most recent `~/.dotfiles_backup/<timestamp>/` folder and restores your original files.
-- **Dry-run mode:** `./uninstall.sh --dry-run` (or `./uninstall.sh --dry-run --restore`) previews every unlink and restore action without touching disk.
+- **Safe removal:** Removes deployed config files/directories and symlinks pointing into this repo (unrelated symlinks are marked `[KEEP]` and untouched).
+- **Backup restoration (`--restore` / `-r`):** Automatically locates the most recent `~/.dotfiles_backup/<timestamp>/` folder and restores your original files.
+- **Dry-run mode (`--dry-run` / `-n`):** Previews every remove and restore action without touching disk.
 - **Preserves user data:** Never deletes `~/.local/state/` (history, bookmarks, Vim undo) or `~/.moshellrc`.
 
 ### `.bash_profile`

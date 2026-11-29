@@ -45,8 +45,8 @@ dotfiles/
 │       └── tmux-copy       # Multi-platform clipboard sink (WSL, Wayland, X11, macOS, OSC 52)
 ├── .bashrc                 # Root entrypoint delegating to .config/bash/bashrc
 ├── .bash_profile           # Login shell bootstrap
-├── install.sh              # Idempotent symlink installer with --dry-run & automatic backups
-├── uninstall.sh            # Safe symlink uninstaller with --dry-run & --restore
+├── install.sh              # Drag-and-drop installer (copy by default, --clean, --symlink, --dry-run)
+├── uninstall.sh            # Safe uninstaller (works with copy or symlink installs, --restore)
 ├── GUIDE.md                # Full file-by-file reference & teaching guide
 └── README.md
 ```
@@ -55,31 +55,31 @@ dotfiles/
 
 ## Quick Start
 
-### 1. Clone the repository
+### 1. Drag & Drop (Offline Servers) or Clone
+Drag and drop the `dotfiles/` folder anywhere on your server (e.g. `~/dotfiles` or `/tmp/dotfiles`), or clone on machines with internet:
 ```bash
 git clone https://github.com/MervanA/dotfiles.git ~/dotfiles
 cd ~/dotfiles
 ```
 
-### 2. Preview symlinks (Dry Run)
+### 2. Install & Activate
 ```bash
-./install.sh --dry-run
-```
+./install.sh --dry-run      # Preview actions without making changes
+./install.sh                # Copy configs into $HOME & backup existing files
+./install.sh --clean        # Copy into $HOME, then delete the dropped folder (refuses if .git exists)
+./install.sh --symlink      # Use live symlinks instead of copies (ideal for your main dev machine)
 
-### 3. Install & Activate
-```bash
-./install.sh
 source ~/.bashrc
 ```
-*Any existing conflicting files are automatically backed up to `~/.dotfiles_backup/<timestamp>/`. Because `install.sh` creates symlinks, future edits to this repo take effect immediately.*
+*Existing conflicting files are automatically backed up to `~/.dotfiles_backup/<timestamp>/`. Because default mode copies real files into `$HOME`, you can safely delete the dropped `dotfiles/` folder right after installation.*
 
-### 4. Uninstall (Optional)
+### 3. Uninstall (Optional)
 ```bash
-./uninstall.sh --dry-run    # Preview what will be unlinked
-./uninstall.sh              # Remove symlinks pointing to this repo
-./uninstall.sh --restore    # Remove symlinks and restore the latest backup
+./uninstall.sh --dry-run    # Preview what will be removed
+./uninstall.sh              # Remove installed dotfiles (copy or symlink)
+./uninstall.sh --restore    # Remove dotfiles and restore the latest backup
 ```
-*Only symlinks belonging to this repo are removed; runtime state (`~/.local/state/`) and `~/.moshellrc` are never touched.*
+*Runtime state (`~/.local/state/`) and `~/.moshellrc` are never touched.*
 
 ---
 

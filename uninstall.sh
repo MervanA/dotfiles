@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# uninstall.sh - Safe, Idempotent Symlink Uninstaller for Dotfiles
+# uninstall.sh - Safe Dotfiles Uninstaller (Supports Both Copy & Symlink Modes)
 # ==============================================================================
 # Usage:
-#   ./uninstall.sh              # Remove symlinks created by install.sh
-#   ./uninstall.sh --restore    # Remove symlinks and restore latest backup
+#   ./uninstall.sh              # Remove installed dotfiles from $HOME
+#   ./uninstall.sh --restore    # Remove dotfiles and restore latest backup
 #   ./uninstall.sh --dry-run    # Preview actions without making changes
 #   ./uninstall.sh --help       # Show usage
 # ==============================================================================
@@ -42,7 +42,7 @@ for arg in "$@"; do
         -h|--help)
             echo "Usage: $0 [OPTIONS]"
             echo
-            echo "Safely removes only symlinks pointing into this dotfiles repository."
+            echo "Removes the dotfiles deployed by install.sh (both copied and symlinked)."
             echo "User state (history, bookmarks, vim undo) and ~/.moshellrc are never deleted."
             echo
             echo "Options:"
@@ -61,13 +61,13 @@ done
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 log_info()    { printf "${C_BLUE}==>${C_RESET} %s\n" "$*"; }
-log_remove()  { printf "  ${C_RED}[UNLINK]${C_RESET} %s\n" "$*"; }
+log_remove()  { printf "  ${C_RED}[REMOVE]${C_RESET} %s\n" "$*"; }
 log_restore() { printf "  ${C_GREEN}[RESTORE]${C_RESET} %s\n" "$*"; }
 log_keep()    { printf "  ${C_YELLOW}[KEEP]${C_RESET} %s\n" "$*"; }
 log_skip()    { printf "  ${C_CYAN}[SKIP]${C_RESET} %s\n" "$*"; }
 
-# Safely remove a symlink ONLY if it points into this dotfiles repo
-unlink_file() {
+# Remove a managed path (either a symlink into this repo, or a copied file/dir)
+remove_item() {
     local expected_src="$1"
     local dest="$2"
 
@@ -76,23 +76,35 @@ unlink_file() {
         return
     fi
 
-    if [[ ! -L "$dest" ]]; then
-        log_keep "$dest is a real file/directory (not a symlink) — leaving untouched"
+    # If it is a symlink, only remove if it points into this repo (or is broken)
+    if [[ -L "$dest" ]]; then
+        local current_target
+        current_target="$(readlink "$dest")"
+        if [[ "$current_target" == "$expected_src" || "$current_target" == "$DOTFILES_DIR/"* || ! -e "$dest" ]]; then
+            if [[ $DRY_RUN -eq 1 ]]; then
+                log_remove "Would remove symlink $dest -> $current_target"
+            else
+                rm -f "$dest"
+                log_remove "Removed symlink $dest -> $current_target"
+            fi
+        else
+            log_keep "$dest points elsewhere ($current_target) — leaving untouched"
+        fi
         return
     fi
 
-    local current_target
-    current_target="$(readlink "$dest")"
+    # Guard against deleting the repo itself if uninstall.sh was run directly from $HOME
+    if [[ "$DOTFILES_DIR" == "$HOME" ]]; then
+        log_keep "$dest (running directly inside \$HOME — refusing to delete source)"
+        return
+    fi
 
-    if [[ "$current_target" == "$expected_src" || "$current_target" == "$DOTFILES_DIR/"* ]]; then
-        if [[ $DRY_RUN -eq 1 ]]; then
-            log_remove "Would remove symlink $dest -> $current_target"
-        else
-            rm "$dest"
-            log_remove "Removed $dest -> $current_target"
-        fi
+    # Copied file or directory
+    if [[ $DRY_RUN -eq 1 ]]; then
+        log_remove "Would remove $dest"
     else
-        log_keep "$dest points elsewhere ($current_target) — leaving untouched"
+        rm -rf "$dest"
+        log_remove "Removed $dest"
     fi
 }
 
@@ -123,8 +135,7 @@ restore_from_backup() {
     fi
 
     if [[ -e "$dest" || -L "$dest" ]]; then
-        # In dry-run mode, a symlink into DOTFILES_DIR would have just been unlinked above
-        if [[ $DRY_RUN -eq 1 && -L "$dest" && "$(readlink "$dest")" == "$DOTFILES_DIR/"* ]]; then
+        if [[ $DRY_RUN -eq 1 && "$DOTFILES_DIR" != "$HOME" ]]; then
             log_restore "Would restore $src -> $dest"
             return
         fi
@@ -143,23 +154,23 @@ restore_from_backup() {
 
 echo "========================================================================"
 echo " Modern Dotfiles Uninstaller"
-echo " Repo:   $DOTFILES_DIR"
+echo " Source: $DOTFILES_DIR"
 echo " Target: $HOME"
 [[ $DRY_RUN -eq 1 ]] && echo " Mode:   DRY-RUN (Simulated)"
-[[ $RESTORE -eq 1 ]] && echo " Action: Unlink + Restore latest backup"
+[[ $RESTORE -eq 1 ]] && echo " Action: Remove + Restore latest backup"
 echo "========================================================================"
 
-log_info "Removing configuration directory symlinks..."
-unlink_file "$DOTFILES_DIR/.config/bash" "$HOME/.config/bash"
-unlink_file "$DOTFILES_DIR/.config/tmux" "$HOME/.config/tmux"
-unlink_file "$DOTFILES_DIR/.config/vim"  "$HOME/.config/vim"
-unlink_file "$DOTFILES_DIR/.config/git"  "$HOME/.config/git"
+log_info "Removing configuration directories..."
+remove_item "$DOTFILES_DIR/.config/bash" "$HOME/.config/bash"
+remove_item "$DOTFILES_DIR/.config/tmux" "$HOME/.config/tmux"
+remove_item "$DOTFILES_DIR/.config/vim"  "$HOME/.config/vim"
+remove_item "$DOTFILES_DIR/.config/git"  "$HOME/.config/git"
 
-log_info "Removing home directory entrypoint symlinks..."
-unlink_file "$DOTFILES_DIR/.bashrc"              "$HOME/.bashrc"
-unlink_file "$DOTFILES_DIR/.bash_profile"        "$HOME/.bash_profile"
-unlink_file "$DOTFILES_DIR/.config/vim/vimrc"    "$HOME/.vimrc"
-unlink_file "$DOTFILES_DIR/.local/bin/tmux-copy" "$HOME/.local/bin/tmux-copy"
+log_info "Removing home directory entrypoints..."
+remove_item "$DOTFILES_DIR/.bashrc"              "$HOME/.bashrc"
+remove_item "$DOTFILES_DIR/.bash_profile"        "$HOME/.bash_profile"
+remove_item "$DOTFILES_DIR/.config/vim/vimrc"    "$HOME/.vimrc"
+remove_item "$DOTFILES_DIR/.local/bin/tmux-copy" "$HOME/.local/bin/tmux-copy"
 
 if [[ $RESTORE -eq 1 ]]; then
     echo "------------------------------------------------------------------------"
