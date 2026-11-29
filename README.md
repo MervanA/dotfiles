@@ -26,7 +26,7 @@ dotfiles/
 │   │   ├── keybindings.sh  # Vi mode (beam/block cursor) + Emacs insert keys + Ctrl-Z toggle
 │   │   ├── aliases.sh      # Safe defaults, als variants, permissions, Git & Tmux shortcuts
 │   │   ├── functions.sh    # mkcd, extract, ports, myip, ssh auto-name, bak, serve, rsync sync
-│   │   ├── bookmarks.sh    # Pure-Bash directory bookmarking (mark/jump/marks/unmark)
+│   │   ├── bookmarks.sh    # Unified pure-Bash directory bookmarking (bm)
 │   │   ├── tools.sh        # Progressive hooks for fzf, zoxide, direnv
 │   │   ├── prompt.sh       # Classic 2-line signature prompt with dynamic IP & Git branch
 │   │   └── assets/
@@ -96,7 +96,7 @@ dotfiles-uninstall --restore    # Remove dotfiles and restore ~/.dotfiles_backup
 
 - **Signature 2-Line Bash Prompt:** `┌[path (branch*) | cached-ip | user]` / `└[$ ` harmonized bit-for-bit with Tmux colors (IP cached once per session for fast NFS/enterprise servers).
 - **Hybrid Vi + Emacs Editing:** Vi mode with cursor shape switching, Emacs shortcuts in insert mode (`Ctrl-A/E/K/U/W/L/R`), prefix history search on `↑`/`↓`, `autocd`, and instant `Ctrl-Z` Vim ⇄ Shell toggling.
-- **Pure-Bash Bookmarks, `twork` & Rsync Fleet Sync:** `mark`/`j`/`marks`/`unmark`, zero-plugin `twork <dev|ops|monitor>` Tmux layout launcher, `sync-to`/`sync-from`/`sync-cluster`, `bak`, and auto-naming `ssh` windows inside Tmux.
+- **Unified `bm` Bookmarks, `twork` & Rsync Fleet Sync:** `bm` (`bm add`, `bm <name>`, `bm rm`, `bm clear`), zero-plugin `twork <dev|ops|monitor>` Tmux layout launcher, `sync-to`/`sync-from`/`sync-cluster`, `bak`, and auto-naming `ssh` windows inside Tmux.
 - **Zero-Jump Tmux Copy & Paste (Tmux 2.x & 3.x):** Mouse drag, single-click, double-click, triple-click, and `y` copy to Tmux + host OS clipboard (OSC 52 + `tmux-copy`) without snapping back to the bottom prompt.
 - **Stock Vim 7.4/8/9 Power Setup:** Bundled `midnight-oasis` (default) & `burning-daylight` themes with `<leader>bg` toggle, >10 MB large-file mode, hybrid line numbers, XDG persistent undo, pure-Vimscript statusline, automatic Vim → Tmux/OS yank sync, `<leader>p` Tmux paste, `:w!!` sudo save, `:DiffOrig`, and auto-restore cursor position.
 

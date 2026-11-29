@@ -32,7 +32,7 @@ SSH / Login Shell
                     ├── 2. keybindings.sh  (dircolors, inputrc, Vi+Emacs keys, Ctrl-Z toggle)
                     ├── 3. aliases.sh      (command shortcuts & safe defaults)
                     ├── 4. functions.sh    (mkcd, extract, ssh, bak, serve, rsync helpers)
-                    ├── 5. bookmarks.sh    (pure-Bash mark/jump/marks/unmark)
+                    ├── 5. bookmarks.sh    (unified pure-Bash `bm` bookmarks)
                     ├── 6. tools.sh        (optional hooks: fzf, zoxide, direnv)
                     ├── 7. prompt.sh       (2-line signature PS1 with IP & Git branch)
                     └── 8. ~/.bashrc.local (optional machine-only overrides, untracked)
@@ -178,13 +178,14 @@ Portable Bash functions that work on offline servers without extra dependencies:
 - **Host tab-completion:** Automatically completes hostnames from `~/.ssh/config` and `~/.ssh/known_hosts` for `ssh`, `sync-to`, and `sync-from`.
 
 ### `.config/bash/bookmarks.sh`
-A pure-Bash directory bookmarking tool (zero external dependencies—works everywhere even without `zoxide`). Saves bookmarks to `~/.local/state/bash/bookmarks`.
+A unified, pure-Bash directory bookmarking command (`bm`) with zero external dependencies. Saves bookmarks to `~/.local/state/bash/bookmarks`.
 
-- `mark [name]` — Bookmarks `$PWD` (defaults to current folder name if `name` is omitted).
-- `jump <name>` (or `j <name>`) — Jumps straight to the bookmarked directory.
-- `marks` — Displays all saved bookmarks in a formatted table.
-- `unmark <name>` — Deletes a bookmark.
-- Includes full **Tab completion** for `jump`, `j`, and `unmark`.
+- `bm` — Lists all saved bookmarks in a formatted table.
+- `bm <name>` — Jumps straight to the bookmarked directory.
+- `bm add [dir|name] [name]` — Bookmarks `$PWD` or `<dir>` (deduplicates automatically).
+- `bm rm <name>` — Deletes a bookmark.
+- `bm clear` — Clears all bookmarks.
+- Includes context-aware **Tab completion** for bookmark names, subcommands, and directories (`bm add <Tab>`).
 
 ### `.config/bash/tools.sh`
 **Progressive enhancement layer.** Checks if optional modern CLI tools are installed and silently skips them if absent (zero errors on minimal/offline servers):
@@ -332,9 +333,9 @@ Both Bash (`prompt.sh`) and Tmux (`tmux.conf`) are locked to the **exact same AN
 
 | Goal | Command / Shortcut |
 | :--- | :--- |
-| Bookmark current directory | `mark [name]` |
-| Jump to bookmarked directory | `j <name>` (with `<Tab>` completion) |
-| List / remove bookmarks | `marks` / `unmark <name>` |
+| Bookmark current dir or path | `bm add [dir\|name] [name]` |
+| Jump to bookmarked directory | `bm <name>` (with `<Tab>` completion) |
+| List / remove / clear bookmarks | `bm` / `bm rm <name>` / `bm clear` |
 | Instant timestamped file backup | `bak <file>` |
 | Sync file to a server | `sync-to <file> <host> [dest]` |
 | Pull file from a server | `sync-from <host> <path> [dest]` |
