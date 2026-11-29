@@ -70,6 +70,12 @@ link_file() {
         return
     fi
 
+    # Guard against self-referencing symlink loops (e.g. when running directly inside $HOME)
+    if [[ "$src" == "$dest" ]] || [[ -e "$dest" && "$src" -ef "$dest" ]]; then
+        log_skip "$dest (already in place at destination)"
+        return
+    fi
+
     # Destination directory creation
     local dest_parent
     dest_parent="$(dirname "$dest")"
