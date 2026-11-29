@@ -83,4 +83,4 @@ export HISTFILE="$XDG_STATE_HOME/bash/history"
 mkdir -p "$XDG_STATE_HOME/bash" 2>/dev/null
 export HISTCONTROL='ignoreboth:erasedups'
 export HISTTIMEFORMAT='%F %T '
-export HISTIGNORE='=ls *:rm *:sudo ls *:bg:fg:history*:exit:clear:cd:..'
+export HISTIGNORE='ls *:rm *:sudo ls *:bg:fg:history*:exit:clear:cd:..'

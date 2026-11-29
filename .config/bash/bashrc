@@ -43,8 +43,19 @@ for module in env.sh keybindings.sh aliases.sh functions.sh bookmarks.sh tools.s
     fi
 done
 
-# Optional: Host-specific unversioned custom overrides
+# Optional: Host-specific unversioned custom overrides (untouched by upgrades/uninstall)
 if [[ -f "$HOME/.bashrc.local" ]]; then
     # shellcheck source=/dev/null
     source "$HOME/.bashrc.local"
 fi
+_dotfiles_local_bash="${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles-local/bash"
+if [[ -f "$_dotfiles_local_bash/local.sh" ]]; then
+    # shellcheck source=/dev/null
+    source "$_dotfiles_local_bash/local.sh"
+fi
+_dotfiles_host="${HOSTNAME%%.*}"
+if [[ -n "$_dotfiles_host" && -f "$_dotfiles_local_bash/${_dotfiles_host}.sh" ]]; then
+    # shellcheck source=/dev/null
+    source "$_dotfiles_local_bash/${_dotfiles_host}.sh"
+fi
+unset _dotfiles_local_bash _dotfiles_host

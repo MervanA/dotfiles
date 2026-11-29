@@ -45,20 +45,37 @@ cat <<'HEADER' > "$BUNDLE"
 # dotfiles-bundle.sh - Self-Extracting Offline Dotfiles Installer
 # ==============================================================================
 # Usage:
-#   bash dotfiles-bundle.sh                # Install into $HOME (backs up existing)
-#   bash dotfiles-bundle.sh --self-delete  # Install and delete this bundle file
-#   bash dotfiles-bundle.sh --dry-run      # Preview actions without modifying files
+#   bash dotfiles-bundle.sh                      # Install into $HOME (backs up existing)
+#   bash dotfiles-bundle.sh --self-delete        # Install and delete this bundle file
+#   bash dotfiles-bundle.sh --dry-run            # Preview actions without modifying files
+#   bash dotfiles-bundle.sh --list               # List all files inside the bundle
+#   bash dotfiles-bundle.sh --extract-only <dir> # Unpack files for inspection without installing
 # ==============================================================================
 set -euo pipefail
 
 SELF_DELETE=0
+LIST_ONLY=0
+EXTRACT_DIR=""
 INSTALL_ARGS=()
 SELF_PATH="${BASH_SOURCE[0]}"
 
-for arg in "$@"; do
-    case "$arg" in
+while [[ $# -gt 0 ]]; do
+    case "$1" in
         --self-delete)
             SELF_DELETE=1
+            shift
+            ;;
+        -l|--list)
+            LIST_ONLY=1
+            shift
+            ;;
+        --extract-only)
+            if [[ $# -lt 2 ]]; then
+                echo "Error: --extract-only requires a target directory." >&2
+                exit 1
+            fi
+            EXTRACT_DIR="$2"
+            shift 2
             ;;
         -h|--help)
             echo "Usage: bash $0 [OPTIONS]"
@@ -66,30 +83,47 @@ for arg in "$@"; do
             echo "Extracts dotfiles to a temporary directory, runs install.sh, and cleans up."
             echo
             echo "Options:"
-            echo "  --self-delete   Delete this bundle file after a successful install"
-            echo "  -n, --dry-run   Preview installation without modifying any files"
-            echo "  -h, --help      Display this help message"
+            echo "  --self-delete          Delete this bundle file after a successful install"
+            echo "  -n, --dry-run          Preview installation without modifying any files"
+            echo "  -l, --list             List all files packaged inside this bundle (no changes)"
+            echo "  --extract-only <dir>   Extract files into <dir> for inspection without installing"
+            echo "  -h, --help             Display this help message"
             exit 0
             ;;
         *)
-            INSTALL_ARGS+=("$arg")
+            INSTALL_ARGS+=("$1")
+            shift
             ;;
     esac
 done
 
+PAYLOAD_LINE="$(awk '/^__PAYLOAD_BELOW__$/ {print NR + 1; exit 0}' "$SELF_PATH")"
+
+if [[ $LIST_ONLY -eq 1 ]]; then
+    tail -n +"$PAYLOAD_LINE" "$SELF_PATH" | tr -d '\r' | base64 -d | tar -tzf -
+    exit 0
+fi
+
+if [[ -n "$EXTRACT_DIR" ]]; then
+    mkdir -p "$EXTRACT_DIR"
+    tail -n +"$PAYLOAD_LINE" "$SELF_PATH" | tr -d '\r' | base64 -d | tar -xzf - -C "$EXTRACT_DIR"
+    chmod +x "$EXTRACT_DIR/install.sh" "$EXTRACT_DIR/uninstall.sh" 2>/dev/null || true
+    echo "Extracted dotfiles to: $EXTRACT_DIR"
+    exit 0
+fi
+
 WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-install.XXXXXX")"
 trap 'rm -rf "$WORK_DIR"' EXIT
 
-PAYLOAD_LINE="$(awk '/^__PAYLOAD_BELOW__$/ {print NR + 1; exit 0}' "$SELF_PATH")"
 tail -n +"$PAYLOAD_LINE" "$SELF_PATH" | tr -d '\r' | base64 -d | tar -xzf - -C "$WORK_DIR"
 
 chmod +x "$WORK_DIR/install.sh" "$WORK_DIR/uninstall.sh" 2>/dev/null || true
-"$WORK_DIR/install.sh" "${INSTALL_ARGS[@]}"
+"$WORK_DIR/install.sh" ${INSTALL_ARGS[@]+"${INSTALL_ARGS[@]}"}
 
 if [[ $SELF_DELETE -eq 1 ]]; then
     # Only delete bundle if not in dry-run mode
     is_dry=0
-    for a in "${INSTALL_ARGS[@]}"; do
+    for a in ${INSTALL_ARGS[@]+"${INSTALL_ARGS[@]}"}; do
         [[ "$a" == "-n" || "$a" == "--dry-run" ]] && is_dry=1
     done
     if [[ $is_dry -eq 0 && -f "$SELF_PATH" ]]; then

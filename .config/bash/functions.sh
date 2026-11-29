@@ -105,23 +105,150 @@ refresh() {
 # Automatic Tmux window naming when running SSH
 ssh() {
     if [[ -n "${TMUX:-}" ]]; then
-        local target=""
+        local target="" skip_next=0 arg old_name
         for arg in "$@"; do
-            if [[ "$arg" != -* ]]; then
-                target="$arg"
+            if [[ $skip_next -eq 1 ]]; then
+                skip_next=0
+                continue
             fi
+            case "$arg" in
+                --) break ;;
+                -[bcDEeFIiJLlmOopQRSWw]) skip_next=1 ;;
+                -*) continue ;;
+                *)
+                    target="$arg"
+                    break
+                    ;;
+            esac
         done
         target="${target##*@}" # Strip user@ prefix if present (user@host -> host)
+        old_name="$(tmux display-message -p '#W' 2>/dev/null || true)"
 
         if [[ -n "$target" ]]; then
             tmux rename-window "$target" 2>/dev/null
         fi
         command ssh "$@"
-        tmux set-window-option automatic-rename on 2>/dev/null
+        local rc=$?
+        if [[ -n "$old_name" ]]; then
+            tmux rename-window "$old_name" 2>/dev/null
+        fi
+        return $rc
     else
         command ssh "$@"
     fi
 }
+
+# ------------------------------------------------------------------------------
+# Zero-Plugin Tmux Session Layout Launcher (twork)
+# ------------------------------------------------------------------------------
+# Usage:
+#   twork                      # List built-in and custom layouts
+#   twork <layout> [session]   # Launch or attach/switch to workspace
+#
+# Custom per-server layouts can be placed in:
+#   ~/.config/dotfiles-local/tmux/layouts/<name>.sh
+#   (Receives $1 = session name, $2 = starting directory)
+twork() {
+    if ! command -v tmux >/dev/null 2>&1; then
+        echo "Error: tmux is not installed." >&2
+        return 1
+    fi
+
+    local custom_dir="${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles-local/tmux/layouts"
+    local layout="${1:-}"
+    local session="${2:-$layout}"
+    local start_dir="$PWD"
+
+    if [[ -z "$layout" || "$layout" == "-l" || "$layout" == "--list" || "$layout" == "-h" || "$layout" == "--help" ]]; then
+        echo "Usage: twork <layout> [session_name]"
+        echo
+        echo "Built-in layouts:"
+        echo "  dev      - code (70/30 split) + shell + git windows"
+        echo "  ops      - main (top/bottom split) + logs + sys windows"
+        echo "  monitor  - 3-pane monitoring layout + shell window"
+        if [[ -d "$custom_dir" ]]; then
+            local f found=0
+            for f in "$custom_dir"/*.sh; do
+                [[ -f "$f" ]] || continue
+                if [[ $found -eq 0 ]]; then
+                    echo
+                    echo "Custom layouts ($custom_dir):"
+                    found=1
+                fi
+                printf "  %s\n" "$(basename "$f" .sh)"
+            done
+        fi
+        return 0
+    fi
+
+    # If session already exists, attach or switch directly
+    if tmux has-session -t "$session" 2>/dev/null; then
+        if [[ -n "${TMUX:-}" ]]; then
+            tmux switch-client -t "$session"
+        else
+            tmux attach-session -t "$session"
+        fi
+        return 0
+    fi
+
+    # Check custom per-server layout first (allows overriding built-ins)
+    if [[ -f "$custom_dir/${layout}.sh" ]]; then
+        # shellcheck source=/dev/null
+        source "$custom_dir/${layout}.sh" "$session" "$start_dir"
+    else
+        case "$layout" in
+            dev)
+                tmux new-session -d -s "$session" -n "code" -c "$start_dir"
+                tmux split-window -h -p 30 -t "${session}:code" -c "$start_dir"
+                tmux new-window -t "$session" -n "shell" -c "$start_dir"
+                tmux new-window -t "$session" -n "git" -c "$start_dir"
+                tmux select-window -t "${session}:code"
+                tmux select-pane -t "${session}:code.1"
+                ;;
+            ops)
+                tmux new-session -d -s "$session" -n "main" -c "$start_dir"
+                tmux split-window -v -p 35 -t "${session}:main" -c "$start_dir"
+                tmux new-window -t "$session" -n "logs" -c "$start_dir"
+                tmux new-window -t "$session" -n "sys" -c "$start_dir"
+                tmux select-window -t "${session}:main"
+                tmux select-pane -t "${session}:main.1"
+                ;;
+            monitor)
+                tmux new-session -d -s "$session" -n "mon" -c "$start_dir"
+                tmux split-window -h -t "${session}:mon" -c "$start_dir"
+                tmux split-window -v -t "${session}:mon" -c "$start_dir"
+                tmux new-window -t "$session" -n "shell" -c "$start_dir"
+                tmux select-window -t "${session}:mon"
+                tmux select-pane -t "${session}:mon.1"
+                ;;
+            *)
+                echo "Error: Unknown layout '$layout'. Run 'twork --list' to see available layouts." >&2
+                return 1
+                ;;
+        esac
+    fi
+
+    if [[ -n "${TMUX:-}" ]]; then
+        tmux switch-client -t "$session"
+    else
+        tmux attach-session -t "$session"
+    fi
+}
+
+_complete_twork() {
+    local cur="${COMP_WORDS[COMP_CWORD]}"
+    [[ $COMP_CWORD -gt 1 ]] && return
+    local layouts="dev ops monitor"
+    local custom_dir="${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles-local/tmux/layouts"
+    if [[ -d "$custom_dir" ]]; then
+        local f
+        for f in "$custom_dir"/*.sh; do
+            [[ -f "$f" ]] && layouts+=" $(basename "$f" .sh)"
+        done
+    fi
+    COMPREPLY=( $(compgen -W "$layouts" -- "$cur") )
+}
+complete -F _complete_twork twork 2>/dev/null || true
 
 # ------------------------------------------------------------------------------
 # Server Tools: Backups, Local HTTP Serve, and Rsync Helpers

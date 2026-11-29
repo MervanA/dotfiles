@@ -80,12 +80,17 @@ log_skip()    { printf "  ${C_CYAN}[SKIP]${C_RESET} %s\n" "$*"; }
 log_backup()  { printf "  ${C_YELLOW}[BACKUP]${C_RESET} %s\n" "$*"; }
 log_warn()    { printf "${C_YELLOW}WARNING:${C_RESET} %s\n" "$*"; }
 
-# Backup an existing destination path into ~/.dotfiles_backup/<timestamp>/
+# Backup an existing destination path into ~/.dotfiles_backup/original/ (first install)
+# or ~/.dotfiles_backup/<timestamp>/ (subsequent upgrades), preserving the true original.
 backup_existing() {
     local dest="$1"
 
     if [[ -z "$BACKUP_DIR" ]]; then
-        BACKUP_DIR="$HOME/.dotfiles_backup/$TIMESTAMP"
+        if [[ ! -d "$HOME/.dotfiles_backup/original" ]]; then
+            BACKUP_DIR="$HOME/.dotfiles_backup/original"
+        else
+            BACKUP_DIR="$HOME/.dotfiles_backup/$TIMESTAMP"
+        fi
     fi
 
     local backup_target="$BACKUP_DIR/${dest#$HOME/}"
@@ -189,10 +194,12 @@ deploy_item "$DOTFILES_DIR/.bashrc"              "$HOME/.bashrc"
 deploy_item "$DOTFILES_DIR/.bash_profile"        "$HOME/.bash_profile"
 deploy_item "$DOTFILES_DIR/.config/vim/vimrc"    "$HOME/.vimrc"
 deploy_item "$DOTFILES_DIR/.local/bin/tmux-copy" "$HOME/.local/bin/tmux-copy"
+deploy_item "$DOTFILES_DIR/uninstall.sh"         "$HOME/.local/bin/dotfiles-uninstall"
 
-# Ensure clipboard helper is executable (even if uploaded via WinSCP/FAT)
-if [[ $DRY_RUN -eq 0 && -f "$HOME/.local/bin/tmux-copy" ]]; then
-    chmod +x "$HOME/.local/bin/tmux-copy" 2>/dev/null || true
+# Ensure helper scripts are executable (even if uploaded via WinSCP/FAT)
+if [[ $DRY_RUN -eq 0 ]]; then
+    [[ -f "$HOME/.local/bin/tmux-copy" ]]          && chmod +x "$HOME/.local/bin/tmux-copy" 2>/dev/null || true
+    [[ -f "$HOME/.local/bin/dotfiles-uninstall" ]] && chmod +x "$HOME/.local/bin/dotfiles-uninstall" 2>/dev/null || true
 fi
 
 # 4. Optional cleanup of the dropped source folder

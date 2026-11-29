@@ -2,8 +2,12 @@
 # prompt.sh - Signature Classic 2-Line Prompt (Harmonized with Tmux Colors)
 # ==============================================================================
 
-# Fast, robust IP resolver that mirrors the original awk selection
+# Fast, robust IP resolver (cached once per shell session; pass --refresh to re-query)
 _get_ip_address() {
+    if [[ "${1:-}" != "--refresh" && -n "${_PROMPT_CACHED_IP:-}" ]]; then
+        printf '%s\n' "$_PROMPT_CACHED_IP"
+        return 0
+    fi
     local ip=""
     if command -v hostname >/dev/null 2>&1; then
         ip=$(hostname -I 2>/dev/null | awk '{if (NF>1) {print $2} else {print $1}}')
@@ -14,19 +18,27 @@ _get_ip_address() {
             ip=$(ip -4 addr show scope global 2>/dev/null | awk '/inet/ {print $2}' | cut -d/ -f1 | head -n 1)
         fi
     fi
-    echo "${ip:-N/A}"
+    _PROMPT_CACHED_IP="${ip:-N/A}"
+    printf '%s\n' "$_PROMPT_CACHED_IP"
 }
 
-# Optional lightweight git branch indicator
+# Lightweight, NFS-safe git branch indicator
 _get_git_branch() {
+    command -v git >/dev/null 2>&1 || return
     local branch
     branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null) || return
     local dirty=""
-    if [[ -n $(git status --porcelain 2>/dev/null | head -n 1) ]]; then
-        dirty="*"
+    if [[ "${DOTFILES_GIT_NO_DIRTY:-0}" != "1" ]] && [[ "$(git config --bool bash.hideDirty 2>/dev/null)" != "true" ]]; then
+        # Fast tracked-file diff avoids crawling untracked trees on large/NFS repos
+        if ! git diff --no-ext-diff --quiet 2>/dev/null || ! git diff --cached --no-ext-diff --quiet 2>/dev/null; then
+            dirty="*"
+        fi
     fi
-    printf " \033[35m(%s%s)\033[0m" "$branch" "$dirty"
+    printf ' \[\033[35m\](%s%s)\[\033[0m\]' "$branch" "$dirty"
 }
+
+# Cache IP once at shell startup (avoids subshell fork on every Enter)
+_get_ip_address >/dev/null
 
 _build_prompt() {
     # Exact ANSI codes matching Tmux's color palette:
@@ -44,8 +56,7 @@ _build_prompt() {
     local c_blue="\[\033[34m\]"
     local c_inverted="\[\033[7m\]"
 
-    local ipAddress
-    ipAddress="$(_get_ip_address)"
+    local ipAddress="${_PROMPT_CACHED_IP:-N/A}"
 
     local server_prefix=""
     if [[ -n "${UI_PRES_SERVER:-}" ]]; then

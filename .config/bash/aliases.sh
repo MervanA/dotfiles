@@ -15,7 +15,11 @@ alias mkdir='mkdir -vp'
 # ------------------------------------------------------------------------------
 alias cls='printf "\e[H\e[2J"'
 alias vi='vim'
-alias dt='tree -ch 2>/dev/null || ls -lha'
+if command -v tree >/dev/null 2>&1; then
+    alias dt='tree -ch'
+else
+    alias dt='ls -lha'
+fi
 alias du='du -ch'
 alias df='df -h'
 alias ping='ping -c 4'
@@ -25,13 +29,21 @@ alias ....='cd ../../..'
 alias -- -='cd -'
 
 # ------------------------------------------------------------------------------
-# 3. Colored Outputs
+# 3. Colored Outputs (Feature-detected for RHEL 7+ / older coreutils safety)
 # ------------------------------------------------------------------------------
-alias ip='ip -color=auto 2>/dev/null || ip'
+if command -v ip >/dev/null 2>&1 && ip -color=auto -V >/dev/null 2>&1; then
+    alias ip='ip -color=auto'
+fi
 alias grep='grep --color=auto'
-alias diff='diff --color=auto'
-alias dir='dir --color=auto 2>/dev/null || dir'
-alias vdir='vdir --color=auto 2>/dev/null || vdir'
+if command -v diff >/dev/null 2>&1 && diff --color=auto /dev/null /dev/null >/dev/null 2>&1; then
+    alias diff='diff --color=auto'
+fi
+if command -v dir >/dev/null 2>&1; then
+    alias dir='dir --color=auto'
+fi
+if command -v vdir >/dev/null 2>&1; then
+    alias vdir='vdir --color=auto'
+fi
 
 # ------------------------------------------------------------------------------
 # 4. Directory Listing (als as base for ls)
@@ -72,7 +84,14 @@ alias 777='chmod -v 777'
 # 6. Miscellaneous & Archives
 # ------------------------------------------------------------------------------
 alias hi='history | grep -i'
-alias ps='ps faxu 2>/dev/null || ps aux'
+unalias ps 2>/dev/null || true
+ps() {
+    if [[ $# -eq 0 ]]; then
+        command ps faxu 2>/dev/null || command ps aux
+    else
+        command ps "$@"
+    fi
+}
 alias wget='wget -c'
 alias mktar='tar -cvf'
 alias mkxz='tar -cvJf'

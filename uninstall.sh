@@ -108,11 +108,15 @@ remove_item() {
     fi
 }
 
-# Find the most recent backup directory under ~/.dotfiles_backup
+# Find the best backup directory under ~/.dotfiles_backup (preferring 'original')
 latest_backup_dir() {
     local backup_root="$HOME/.dotfiles_backup"
     if [[ ! -d "$backup_root" ]]; then
         return 1
+    fi
+    if [[ -d "$backup_root/original" ]]; then
+        echo "$backup_root/original"
+        return 0
     fi
     local latest
     latest="$(ls -1d "$backup_root"/*/ 2>/dev/null | sort | tail -n 1 || true)"
@@ -171,6 +175,7 @@ remove_item "$DOTFILES_DIR/.bashrc"              "$HOME/.bashrc"
 remove_item "$DOTFILES_DIR/.bash_profile"        "$HOME/.bash_profile"
 remove_item "$DOTFILES_DIR/.config/vim/vimrc"    "$HOME/.vimrc"
 remove_item "$DOTFILES_DIR/.local/bin/tmux-copy" "$HOME/.local/bin/tmux-copy"
+remove_item "$DOTFILES_DIR/uninstall.sh"         "$HOME/.local/bin/dotfiles-uninstall"
 
 if [[ $RESTORE -eq 1 ]]; then
     echo "------------------------------------------------------------------------"
@@ -190,8 +195,8 @@ if [[ $DRY_RUN -eq 1 ]]; then
 else
     echo "Uninstallation complete."
     if [[ $RESTORE -eq 0 ]] && [[ -d "$HOME/.dotfiles_backup" ]]; then
-        echo "Tip: Run './uninstall.sh --restore' (or inspect ~/.dotfiles_backup/) to restore prior configs."
+        echo "Tip: Run 'dotfiles-uninstall --restore' (or inspect ~/.dotfiles_backup/) to restore prior configs."
     fi
-    echo "Note: Runtime state (~/.local/state/) and ~/.moshellrc were preserved."
+    echo "Note: Runtime state (~/.local/state/), local overrides (~/.config/dotfiles-local/), and ~/.moshellrc were preserved."
 fi
 echo "========================================================================"

@@ -64,7 +64,8 @@ In either mode:
 A zero-dependency Bash installer built for drag-and-drop server deployment.
 
 - **Copy by default:** Copies `.config/{bash,tmux,vim,git}`, `.bashrc`, `.bash_profile`, `.vimrc`, and `.local/bin/tmux-copy` into `$HOME` and sets `+x` on `tmux-copy` (important when files are uploaded via WinSCP/FAT).
-- **Safe backups:** Any existing file or directory at a destination is moved to `~/.dotfiles_backup/<YYYYMMDD_HHMMSS>/` before deploying. Nothing is silently overwritten.
+- **Safe backups:** First-ever install backs up the server's pre-dotfiles files to `~/.dotfiles_backup/original/` (never overwritten by future upgrades). Subsequent upgrades back up to `~/.dotfiles_backup/<YYYYMMDD_HHMMSS>/`.
+- **Standalone uninstaller:** Installs `uninstall.sh` as `~/.local/bin/dotfiles-uninstall` so you can cleanly uninstall or restore even after deploying with `dotfiles-bundle.sh --self-delete`.
 - **Self-cleanup (`--clean` / `-c`):** Copies everything into `$HOME` and then deletes the temporary drop folder. Includes hard safety guards: refuses to delete `$HOME`, `/`, or any folder containing `.git`.
 - **Symlink mode (`--symlink` / `-s`):** Creates live symlinks instead of copies (cannot be combined with `--clean`).
 - **Self-path guard:** Safely skips items if `src` and `dest` are the same path (prevents circular symlink loops if accidentally run directly inside `$HOME`).
@@ -82,7 +83,7 @@ A safe uninstaller that cleanly reverses `install.sh` for both **copied** and **
 ### `pack.sh`
 Builds clean, offline-ready deployment packages under `dist/` (gitignored) using a strict allow-list so `.git`, `.moshellrc`, and `*.local` can never be bundled:
 
-- **`dist/dotfiles-bundle.sh` (~32 KB):** A single ASCII-safe, self-extracting Bash script (`base64` + `tar.gz`). Drop this one file onto any offline server and run `bash dotfiles-bundle.sh --self-delete && source ~/.bashrc`. It extracts to a temporary directory, runs `install.sh`, automatically deletes `/tmp`, and removes itself.
+- **`dist/dotfiles-bundle.sh` (~36 KB):** A single ASCII-safe, self-extracting Bash script (`base64` + `tar.gz`). Supports `--list` (view packaged files without extracting), `--extract-only <dir>` (unpack for inspection), `--dry-run`, and `--self-delete`. Drop this one file onto any offline server and run `bash dotfiles-bundle.sh --self-delete && source ~/.bashrc`.
 - **`dist/dotfiles.tar.gz` (~24 KB):** A clean standard gzipped tarball if you prefer manual extraction.
 
 ### `.bash_profile`
@@ -166,7 +167,8 @@ Portable Bash functions that work on offline servers without extra dependencies:
 - `myip [-p|--public]` — Prints local interface IPs cleanly; pass `-p` to also query public IP.
 - `vman <cmd>` — Opens any `man` page inside Vim (searchable, scrollable with Vi keys).
 - `refresh` — Auto-detects `apt`, `dnf`, `pacman`, `apk`, or `brew` and runs update + cleanup.
-- `ssh ...` — **Auto-naming Tmux wrapper:** When running `ssh user@host` inside Tmux, automatically renames the current Tmux window tab to `host` and restores automatic naming when you disconnect.
+- `ssh ...` — **Auto-naming Tmux wrapper:** When running `ssh [flags] user@host [cmd]` inside Tmux, accurately extracts `host`, renames the current Tmux window tab, and restores the previous window name on exit.
+- `twork <layout> [session]` — **Zero-plugin Tmux workspace launcher:** Built-in `dev`, `ops`, and `monitor` layouts with Tab completion, plus automatic discovery of custom per-server layouts in `~/.config/dotfiles-local/tmux/layouts/<name>.sh`.
 - `bak <path>` — Creates an instant timestamped backup (`file.bak.YYYYMMDD_HHMMSS`).
 - `serve [port]` — Starts a quick HTTP file server on the current directory (tries `python3`, `python`, `busybox`, `ruby`).
 - **Rsync fleet tools:**
@@ -286,9 +288,12 @@ A tiny, portable POSIX shell script that routes standard input to whichever OS c
   - <kbd>Ctrl-h/j/k/l</kbd> switch Vim splits directly.
   - Visual `<` / `>` re-selects after indenting; Visual `J` / `K` moves selected lines up/down.
 - **Power Helpers:**
+  - `<leader>th` — Toggles cleanly between `midnight-oasis` (dark, default) and `burning-daylight` (light).
+  - **Large-File Mode (>10 MB):** Automatically disables syntax highlighting, swapfile, persistent undo, cursorline, relativenumber, and yank-sync when opening huge server logs.
   - `:w!!` — Writes the file via `sudo tee` if you forgot to launch Vim with `sudo`.
   - `:DiffOrig` — Opens a vertical side-by-side diff comparing your unsaved edits against the file on disk.
   - Auto-restore cursor position — Reopens files at the exact line where you left off.
+  - **Local overrides:** Automatically loads `~/.config/dotfiles-local/vimrc` and `~/.config/dotfiles-local/vim/<hostname>.vim` if present.
 
 ---
 
@@ -336,10 +341,13 @@ Both Bash (`prompt.sh`) and Tmux (`tmux.conf`) are locked to the **exact same AN
 | Broadcast file to multiple servers | `sync-cluster <file> <dest> <h1 h2 ...>` |
 | Toggle Vim ⇄ Shell | <kbd>Ctrl-Z</kbd> |
 | Attach/create Tmux session | `t` / `tn <name>` / `ts` |
+| Launch Tmux workspace layout | `twork <dev\|ops\|monitor> [name]` |
 | Tmux interactive session picker | <kbd>Ctrl-a</kbd> then <kbd>s</kbd> |
 | Tmux copy without jumping to bottom | Drag mouse or `v` + `y` |
 | Tmux send prefix to nested SSH Tmux | <kbd>Ctrl-a</kbd> then <kbd>a</kbd> |
 | Tmux broadcast typing to all panes | <kbd>Ctrl-a</kbd> then <kbd>y</kbd> |
+| Vim toggle dark/light theme | <kbd>Space</kbd> then `th` |
 | Vim save with sudo (forgot `sudo`) | `:w!!` |
 | Vim diff unsaved buffer vs disk | `:DiffOrig` |
 | Vim paste from Tmux buffer | <kbd>Space</kbd> then `p` |
+| Uninstall & restore original configs | `dotfiles-uninstall --restore` |

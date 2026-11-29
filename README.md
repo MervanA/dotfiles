@@ -57,15 +57,17 @@ dotfiles/
 ## Quick Start
 
 ### Option A: 1-File Offline Bundle (Best for Air-Gapped Servers)
-Build a single ~32 KB self-extracting installer (strictly excludes `.git` and `.moshellrc`):
+Build a single self-extracting installer (strictly excludes `.git` and `.moshellrc`):
 ```bash
 ./pack.sh
 ```
-Drop `dist/dotfiles-bundle.sh` onto any server and run:
+Drop `dist/dotfiles-bundle.sh` onto any server:
 ```bash
+bash dotfiles-bundle.sh --list                     # Inspect bundled files (no changes)
+bash dotfiles-bundle.sh --extract-only ./inspect   # Unpack raw files to audit first
 bash dotfiles-bundle.sh --self-delete && source ~/.bashrc
 ```
-*(Extracts to `/tmp`, backs up existing configs to `~/.dotfiles_backup/`, copies everything into `$HOME`, cleans up `/tmp`, and deletes the bundle file.)*
+*(Extracts to `/tmp`, preserves your first pre-dotfiles configs in `~/.dotfiles_backup/original/`, copies everything into `$HOME`, installs `~/.local/bin/dotfiles-uninstall`, cleans up `/tmp`, and deletes the bundle file.)*
 
 ### Option B: Clone or Drag-and-Drop Folder
 ```bash
@@ -80,27 +82,30 @@ source ~/.bashrc
 ```
 
 ### 3. Uninstall (Optional)
+Works from any server even after `--self-delete`:
 ```bash
-./uninstall.sh --dry-run    # Preview what will be removed
-./uninstall.sh              # Remove installed dotfiles (copy or symlink)
-./uninstall.sh --restore    # Remove dotfiles and restore the latest backup
+dotfiles-uninstall --dry-run    # Preview what will be removed
+dotfiles-uninstall              # Remove installed dotfiles (copy or symlink)
+dotfiles-uninstall --restore    # Remove dotfiles and restore ~/.dotfiles_backup/original/
 ```
-*Runtime state (`~/.local/state/`) and `~/.moshellrc` are never touched.*
+*Runtime state (`~/.local/state/`), local overrides (`~/.config/dotfiles-local/`), and `~/.moshellrc` are never touched.*
 
 ---
 
 ## Highlights
 
-- **Signature 2-Line Bash Prompt:** `┌[path (branch*) | dynamic-ip | user]` / `└[$ ` harmonized bit-for-bit with Tmux colors.
+- **Signature 2-Line Bash Prompt:** `┌[path (branch*) | cached-ip | user]` / `└[$ ` harmonized bit-for-bit with Tmux colors (IP cached once per session for fast NFS/enterprise servers).
 - **Hybrid Vi + Emacs Editing:** Vi mode with cursor shape switching, Emacs shortcuts in insert mode (`Ctrl-A/E/K/U/W/L/R`), prefix history search on `↑`/`↓`, `autocd`, and instant `Ctrl-Z` Vim ⇄ Shell toggling.
-- **Pure-Bash Bookmarks & Rsync Fleet Sync:** `mark`/`j`/`marks`/`unmark` with tab completion, plus `sync-to`, `sync-from`, `sync-cluster`, `bak`, and auto-naming `ssh` windows inside Tmux.
-- **Zero-Jump Tmux Copy & Paste:** Mouse drag, single-click, double-click, triple-click, and `y` copy to Tmux + host OS clipboard (OSC 52 + `tmux-copy`) without snapping back to the bottom prompt.
-- **Stock Vim 8/9 Power Setup:** Hybrid line numbers, XDG persistent undo, pure-Vimscript statusline, automatic Vim → Tmux/OS yank sync, `<leader>p` Tmux paste, `:w!!` sudo save, `:DiffOrig`, and auto-restore cursor position.
+- **Pure-Bash Bookmarks, `twork` & Rsync Fleet Sync:** `mark`/`j`/`marks`/`unmark`, zero-plugin `twork <dev|ops|monitor>` Tmux layout launcher, `sync-to`/`sync-from`/`sync-cluster`, `bak`, and auto-naming `ssh` windows inside Tmux.
+- **Zero-Jump Tmux Copy & Paste (Tmux 2.x & 3.x):** Mouse drag, single-click, double-click, triple-click, and `y` copy to Tmux + host OS clipboard (OSC 52 + `tmux-copy`) without snapping back to the bottom prompt.
+- **Stock Vim 7.4/8/9 Power Setup:** Bundled `midnight-oasis` (default) & `burning-daylight` themes with `<leader>th` toggle, >10 MB large-file mode, hybrid line numbers, XDG persistent undo, pure-Vimscript statusline, automatic Vim → Tmux/OS yank sync, `<leader>p` Tmux paste, `:w!!` sudo save, `:DiffOrig`, and auto-restore cursor position.
 
 ---
 
-## Local Machine Overrides
+## Local & Per-Server Overrides
 
-Keep host-specific settings and credentials out of Git:
-- **Bash overrides:** Create `~/.bashrc.local` (sourced automatically if present).
+Keep host-specific settings and credentials out of Git (never touched by upgrades, `--symlink`, or `dotfiles-uninstall`):
+- **Bash:** `~/.bashrc.local`, `~/.config/dotfiles-local/bash/local.sh`, or `~/.config/dotfiles-local/bash/<hostname>.sh`
+- **Tmux:** `~/.config/dotfiles-local/tmux.conf`, `~/.config/dotfiles-local/tmux/<hostname>.conf`, and custom `twork` layouts in `~/.config/dotfiles-local/tmux/layouts/<name>.sh`
+- **Vim:** `~/.config/dotfiles-local/vimrc` or `~/.config/dotfiles-local/vim/<hostname>.vim`
 - **Moshell:** If `~/.eric/moshell` exists on the machine, it is automatically added to `$PATH` by `.config/bash/env.sh`. Keep `.moshellrc` (credentials) directly in `$HOME` (`chmod 600 ~/.moshellrc`); it is gitignored and read natively by `moshell`.

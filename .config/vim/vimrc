@@ -15,7 +15,9 @@ scriptencoding utf-8
 " XDG runtimepath so ~/.config/vim/colors/, syntax/, ftplugin/ are discovered natively
 set runtimepath^=~/.config/vim
 set runtimepath+=~/.config/vim/after
-let &packpath = &runtimepath
+if exists('+packpath')
+    let &packpath = &runtimepath
+endif
 
 " Enable syntax highlighting and filetype detection
 syntax enable
@@ -40,7 +42,9 @@ set background=dark
 silent! colorscheme midnight-oasis
 set number relativenumber       " Hybrid line numbers (great for relative jumps)
 set numberwidth=4
-set signcolumn=yes              " Always draw sign column to prevent layout shifts
+if exists('+signcolumn')
+    set signcolumn=yes          " Always draw sign column to prevent layout shifts (Vim 8+)
+endif
 set cursorline                  " Highlight current line
 set showmatch                   " Highlight matching brackets [{()}]
 set matchtime=2
@@ -133,10 +137,12 @@ if has('clipboard')
 endif
 
 " Seamless Clipboard Synchronization (Vim <-> Tmux <-> Host OS)
+" Capped at 256 KB (and skipped in large-file mode) so huge yanks never stall Vim
 function! s:SyncVimYank() abort
+    if get(b:, 'large_file', 0) | return | endif
     let l:reg = v:event.regname ==# '' ? '"' : v:event.regname
     let l:content = getreg(l:reg)
-    if empty(l:content) | return | endif
+    if empty(l:content) || strlen(l:content) > 262144 | return | endif
 
     " 1. Push to Tmux paste-buffer if running inside Tmux
     if !empty($TMUX) && executable('tmux')
@@ -245,4 +251,50 @@ augroup END
 " View side-by-side diff between buffer and original saved file on disk (:DiffOrig)
 if !exists(':DiffOrig')
     command DiffOrig vert new | set bt=nofile | r ++edit # | 0d_ | diffthis | wincmd p | diffthis
+endif
+
+" Quick Theme Toggle: midnight-oasis (dark) <-> burning-daylight (light)
+function! s:ToggleTheme() abort
+    if get(g:, 'colors_name', '') ==# 'burning-daylight'
+        set background=dark
+        silent! colorscheme midnight-oasis
+        echom 'Theme: midnight-oasis (dark)'
+    else
+        set background=light
+        silent! colorscheme burning-daylight
+        echom 'Theme: burning-daylight (light)'
+    endif
+endfunction
+nnoremap <silent> <leader>th :call <SID>ToggleTheme()<CR>
+
+" Large-File Mode (>10 MB): open huge server logs instantaneously
+let s:large_file_bytes = 10 * 1024 * 1024
+augroup LargeFileMode
+    autocmd!
+    autocmd BufReadPre *
+        \ let s:fsize = getfsize(expand('<afile>')) |
+        \ if s:fsize > s:large_file_bytes || s:fsize == -2 |
+        \     let b:large_file = 1 |
+        \     setlocal noswapfile noundofile bufhidden=unload nowrap norelativenumber nocursorline nolist foldmethod=manual |
+        \     if exists('+signcolumn') | setlocal signcolumn=no | endif |
+        \     setlocal syntax=OFF |
+        \ endif
+    autocmd BufReadPost *
+        \ if get(b:, 'large_file', 0) |
+        \     syntax clear |
+        \     echom 'Large-file mode (>10MB): syntax/swap/undo disabled for speed' |
+        \ endif
+augroup END
+
+" ------------------------------------------------------------------------------
+" 10. Local & Per-Host Overrides (Untouched by upgrades/uninstall)
+" ------------------------------------------------------------------------------
+let s:local_vimrc = expand('~/.config/dotfiles-local/vimrc')
+if filereadable(s:local_vimrc)
+    execute 'source ' . fnameescape(s:local_vimrc)
+endif
+let s:host_short = split(hostname(), '\.')[0]
+let s:host_vimrc = expand('~/.config/dotfiles-local/vim/' . s:host_short . '.vim')
+if !empty(s:host_short) && filereadable(s:host_vimrc)
+    execute 'source ' . fnameescape(s:host_vimrc)
 endif
