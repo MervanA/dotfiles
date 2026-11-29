@@ -12,16 +12,31 @@ export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
 mkdir -p "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_STATE_HOME" "$XDG_CACHE_HOME" "$HOME/.local/bin" 2>/dev/null
 
 # Clean & Deduplicated PATH assembly
-_add_to_path() {
+_prepend_path() {
     local dir="$1"
     if [[ -d "$dir" ]] && [[ ":$PATH:" != *":$dir:"* ]]; then
         PATH="$dir:$PATH"
     fi
 }
-_add_to_path "$HOME/.local/bin"
-_add_to_path "$HOME/bin"
+_append_path() {
+    local dir="$1"
+    if [[ -d "$dir" ]] && [[ ":$PATH:" != *":$dir:"* ]]; then
+        PATH="$PATH:$dir"
+    fi
+}
+
+# Language & Domain Tools (only added if installed on this host)
+export GOPATH="${GOPATH:-$HOME/go}"
+_append_path "/usr/local/go/bin"
+_append_path "$GOPATH/bin"
+_append_path "$HOME/.eric/moshell"
+
+# User-specific bin directories take highest precedence
+_prepend_path "$HOME/bin"
+_prepend_path "$HOME/.local/bin"
+
 export PATH
-unset -f _add_to_path
+unset -f _prepend_path _append_path
 
 # Default Programs
 export VISUAL="vim"

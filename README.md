@@ -46,6 +46,7 @@ dotfiles/
 ├── .bashrc                 # Root entrypoint delegating to .config/bash/bashrc
 ├── .bash_profile           # Login shell bootstrap
 ├── install.sh              # Idempotent symlink installer with --dry-run & automatic backups
+├── uninstall.sh            # Safe symlink uninstaller with --dry-run & --restore
 ├── GUIDE.md                # Full file-by-file reference & teaching guide
 └── README.md
 ```
@@ -72,6 +73,14 @@ source ~/.bashrc
 ```
 *Any existing conflicting files are automatically backed up to `~/.dotfiles_backup/<timestamp>/`. Because `install.sh` creates symlinks, future edits to this repo take effect immediately.*
 
+### 4. Uninstall (Optional)
+```bash
+./uninstall.sh --dry-run    # Preview what will be unlinked
+./uninstall.sh              # Remove symlinks pointing to this repo
+./uninstall.sh --restore    # Remove symlinks and restore the latest backup
+```
+*Only symlinks belonging to this repo are removed; runtime state (`~/.local/state/`) and `~/.moshellrc` are never touched.*
+
 ---
 
 ## Highlights
@@ -88,4 +97,4 @@ source ~/.bashrc
 
 Keep host-specific settings and credentials out of Git:
 - **Bash overrides:** Create `~/.bashrc.local` (sourced automatically if present).
-- **Moshell config:** Place `.moshellrc` directly in `$HOME` (`chmod 600 ~/.moshellrc`); it is gitignored and never sourced by Bash.
+- **Moshell:** If `~/.eric/moshell` exists on the machine, it is automatically added to `$PATH` by `.config/bash/env.sh`. Keep `.moshellrc` (credentials) directly in `$HOME` (`chmod 600 ~/.moshellrc`); it is gitignored and read natively by `moshell`.

@@ -76,6 +76,14 @@ An idempotent, zero-dependency Bash installer that deploys the repository onto a
   - `.config/vim/vimrc` → `~/.vimrc` (compatibility fallback for older Vim builds that ignore `~/.config/vim/vimrc`)
   - `.local/bin/tmux-copy` → `~/.local/bin/tmux-copy`
 
+### `uninstall.sh`
+A safe, idempotent uninstaller that cleanly reverses `install.sh`.
+
+- **Strictly scoped:** Only removes symlinks whose `readlink` target points inside this repository. Real files, directories, or symlinks belonging to anything else are marked `[KEEP]` and never touched.
+- **Backup restoration:** Passing `--restore` (`-r`) automatically locates the most recent `~/.dotfiles_backup/<timestamp>/` folder and restores your original files.
+- **Dry-run mode:** `./uninstall.sh --dry-run` (or `./uninstall.sh --dry-run --restore`) previews every unlink and restore action without touching disk.
+- **Preserves user data:** Never deletes `~/.local/state/` (history, bookmarks, Vim undo) or `~/.moshellrc`.
+
 ### `.bash_profile`
 Read by **login shells** (such as SSH logins or Linux TTY consoles). Its only job is to source `~/.bashrc` so you get the exact same environment whether you log in over SSH or open a local terminal tab.
 
@@ -112,7 +120,7 @@ The central orchestrator for interactive Bash sessions.
 Defines environment variables and XDG paths.
 
 - **XDG Base Directories:** Sets `XDG_CONFIG_HOME` (`~/.config`), `XDG_DATA_HOME` (`~/.local/share`), `XDG_STATE_HOME` (`~/.local/state`), and `XDG_CACHE_HOME` (`~/.cache`).
-- **Deduplicated `PATH`:** Prepends `~/.local/bin` and `~/bin` only if they exist and are not already in `$PATH` (prevents `PATH` from growing every time you `source ~/.bashrc`).
+- **Deduplicated `PATH`:** Prepends `~/.local/bin` and `~/bin` for highest precedence, and appends `~/.eric/moshell`, `/usr/local/go/bin`, and `$GOPATH/bin` only when those directories exist on the host (prevents `PATH` duplication and avoids clutter on hosts without those tools).
 - **Default editors & colored pager:**
   - `EDITOR=vim`, `VISUAL=vim`, `PAGER=less`.
   - `MANROFFOPT="-c"` and a custom `LESS` color string so `man` pages and `less` output have readable syntax coloring without needing external tools.
