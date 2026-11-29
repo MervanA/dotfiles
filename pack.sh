@@ -27,6 +27,7 @@ INCLUDE_ITEMS=(
     ".local/bin/tmux-copy"
     ".bashrc"
     ".bash_profile"
+    ".vimrc"
     "install.sh"
     "uninstall.sh"
 )

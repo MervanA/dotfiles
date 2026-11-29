@@ -288,7 +288,7 @@ A tiny, portable POSIX shell script that routes standard input to whichever OS c
   - <kbd>Ctrl-h/j/k/l</kbd> switch Vim splits directly.
   - Visual `<` / `>` re-selects after indenting; Visual `J` / `K` moves selected lines up/down.
 - **Power Helpers:**
-  - `<leader>th` — Toggles cleanly between `midnight-oasis` (dark, default) and `burning-daylight` (light).
+  - `<leader>bg` — Toggles cleanly between `midnight-oasis` (dark, default) and `burning-daylight` (light).
   - **Large-File Mode (>10 MB):** Automatically disables syntax highlighting, swapfile, persistent undo, cursorline, relativenumber, and yank-sync when opening huge server logs.
   - `:w!!` — Writes the file via `sudo tee` if you forgot to launch Vim with `sudo`.
   - `:DiffOrig` — Opens a vertical side-by-side diff comparing your unsaved edits against the file on disk.
@@ -346,7 +346,7 @@ Both Bash (`prompt.sh`) and Tmux (`tmux.conf`) are locked to the **exact same AN
 | Tmux copy without jumping to bottom | Drag mouse or `v` + `y` |
 | Tmux send prefix to nested SSH Tmux | <kbd>Ctrl-a</kbd> then <kbd>a</kbd> |
 | Tmux broadcast typing to all panes | <kbd>Ctrl-a</kbd> then <kbd>y</kbd> |
-| Vim toggle dark/light theme | <kbd>Space</kbd> then `th` |
+| Vim toggle dark/light theme | <kbd>Space</kbd> then `bg` |
 | Vim save with sudo (forgot `sudo`) | `:w!!` |
 | Vim diff unsaved buffer vs disk | `:DiffOrig` |
 | Vim paste from Tmux buffer | <kbd>Space</kbd> then `p` |

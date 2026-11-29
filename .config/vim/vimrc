@@ -30,8 +30,9 @@ let maplocalleader = " "
 " ------------------------------------------------------------------------------
 " 2. Appearance & Colors
 " ------------------------------------------------------------------------------
-" Enable true color support if terminal supports it
-if has("termguicolors")
+" Enable 24-bit true color only when the terminal advertises it;
+" otherwise fall back cleanly to 256-color (supported natively by midnight-oasis & burning-daylight)
+if has("termguicolors") && ($COLORTERM ==# 'truecolor' || $COLORTERM ==# '24bit')
     " Fix for tmux true color pass-through
     let &t_8f = "\<Esc>[38;2;%lu;%lu;%lum"
     let &t_8b = "\<Esc>[48;2;%lu;%lu;%lum"
@@ -50,7 +51,7 @@ set showmatch                   " Highlight matching brackets [{()}]
 set matchtime=2
 set laststatus=2                " Always show statusline
 set showcmd                     " Show partial command in bottom bar
-set showmode                    " Handled cleanly in custom statusline below
+set noshowmode                  " Mode is already shown cleanly in custom statusline below
 set ruler                       " Show cursor position
 set scrolloff=8                 " Keep 8 lines above/below cursor when scrolling
 set sidescrolloff=8
@@ -92,14 +93,16 @@ endif
 " 5. Backup, Swap & Persistent Undo (XDG compliant)
 " ------------------------------------------------------------------------------
 let s:vim_state = expand('~/.local/state/vim')
-if !isdirectory(s:vim_state)
-    call mkdir(s:vim_state . '/undo', 'p')
-    call mkdir(s:vim_state . '/swap', 'p')
-    call mkdir(s:vim_state . '/backup', 'p')
-endif
+for s:sub in ['undo', 'swap', 'backup']
+    if !isdirectory(s:vim_state . '/' . s:sub)
+        call mkdir(s:vim_state . '/' . s:sub, 'p')
+    endif
+endfor
 
-set undofile                    " Persistent undo history across reboots
-let &undodir = s:vim_state . '/undo'
+if has('persistent_undo')
+    set undofile                " Persistent undo history across reboots
+    let &undodir = s:vim_state . '/undo'
+endif
 let &directory = s:vim_state . '/swap//'
 let &backupdir = s:vim_state . '/backup//'
 
@@ -265,7 +268,7 @@ function! s:ToggleTheme() abort
         echom 'Theme: burning-daylight (light)'
     endif
 endfunction
-nnoremap <silent> <leader>th :call <SID>ToggleTheme()<CR>
+nnoremap <silent> <leader>bg :call <SID>ToggleTheme()<CR>
 
 " Large-File Mode (>10 MB): open huge server logs instantaneously
 let s:large_file_bytes = 10 * 1024 * 1024

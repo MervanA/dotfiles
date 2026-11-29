@@ -192,7 +192,7 @@ deploy_item "$DOTFILES_DIR/.config/git"  "$HOME/.config/git"
 log_info "Deploying home directory entrypoints..."
 deploy_item "$DOTFILES_DIR/.bashrc"              "$HOME/.bashrc"
 deploy_item "$DOTFILES_DIR/.bash_profile"        "$HOME/.bash_profile"
-deploy_item "$DOTFILES_DIR/.config/vim/vimrc"    "$HOME/.vimrc"
+deploy_item "$DOTFILES_DIR/.vimrc"               "$HOME/.vimrc"
 deploy_item "$DOTFILES_DIR/.local/bin/tmux-copy" "$HOME/.local/bin/tmux-copy"
 deploy_item "$DOTFILES_DIR/uninstall.sh"         "$HOME/.local/bin/dotfiles-uninstall"
 

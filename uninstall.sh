@@ -173,7 +173,7 @@ remove_item "$DOTFILES_DIR/.config/git"  "$HOME/.config/git"
 log_info "Removing home directory entrypoints..."
 remove_item "$DOTFILES_DIR/.bashrc"              "$HOME/.bashrc"
 remove_item "$DOTFILES_DIR/.bash_profile"        "$HOME/.bash_profile"
-remove_item "$DOTFILES_DIR/.config/vim/vimrc"    "$HOME/.vimrc"
+remove_item "$DOTFILES_DIR/.vimrc"               "$HOME/.vimrc"
 remove_item "$DOTFILES_DIR/.local/bin/tmux-copy" "$HOME/.local/bin/tmux-copy"
 remove_item "$DOTFILES_DIR/uninstall.sh"         "$HOME/.local/bin/dotfiles-uninstall"
 
