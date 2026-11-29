@@ -47,6 +47,7 @@ dotfiles/
 ├── .bash_profile           # Login shell bootstrap
 ├── install.sh              # Drag-and-drop installer (copy by default, --clean, --symlink, --dry-run)
 ├── uninstall.sh            # Safe uninstaller (works with copy or symlink installs, --restore)
+├── pack.sh                 # Builds 1-file self-extracting dist/dotfiles-bundle.sh & dotfiles.tar.gz
 ├── GUIDE.md                # Full file-by-file reference & teaching guide
 └── README.md
 ```
@@ -55,15 +56,21 @@ dotfiles/
 
 ## Quick Start
 
-### 1. Drag & Drop (Offline Servers) or Clone
-Drag and drop the `dotfiles/` folder anywhere on your server (e.g. `~/dotfiles` or `/tmp/dotfiles`), or clone on machines with internet:
+### Option A: 1-File Offline Bundle (Best for Air-Gapped Servers)
+Build a single ~32 KB self-extracting installer (strictly excludes `.git` and `.moshellrc`):
+```bash
+./pack.sh
+```
+Drop `dist/dotfiles-bundle.sh` onto any server and run:
+```bash
+bash dotfiles-bundle.sh --self-delete && source ~/.bashrc
+```
+*(Extracts to `/tmp`, backs up existing configs to `~/.dotfiles_backup/`, copies everything into `$HOME`, cleans up `/tmp`, and deletes the bundle file.)*
+
+### Option B: Clone or Drag-and-Drop Folder
 ```bash
 git clone https://github.com/MervanA/dotfiles.git ~/dotfiles
 cd ~/dotfiles
-```
-
-### 2. Install & Activate
-```bash
 ./install.sh --dry-run      # Preview actions without making changes
 ./install.sh                # Copy configs into $HOME & backup existing files
 ./install.sh --clean        # Copy into $HOME, then delete the dropped folder (refuses if .git exists)
@@ -71,7 +78,6 @@ cd ~/dotfiles
 
 source ~/.bashrc
 ```
-*Existing conflicting files are automatically backed up to `~/.dotfiles_backup/<timestamp>/`. Because default mode copies real files into `$HOME`, you can safely delete the dropped `dotfiles/` folder right after installation.*
 
 ### 3. Uninstall (Optional)
 ```bash

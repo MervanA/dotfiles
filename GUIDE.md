@@ -79,6 +79,12 @@ A safe uninstaller that cleanly reverses `install.sh` for both **copied** and **
 - **Dry-run mode (`--dry-run` / `-n`):** Previews every remove and restore action without touching disk.
 - **Preserves user data:** Never deletes `~/.local/state/` (history, bookmarks, Vim undo) or `~/.moshellrc`.
 
+### `pack.sh`
+Builds clean, offline-ready deployment packages under `dist/` (gitignored) using a strict allow-list so `.git`, `.moshellrc`, and `*.local` can never be bundled:
+
+- **`dist/dotfiles-bundle.sh` (~32 KB):** A single ASCII-safe, self-extracting Bash script (`base64` + `tar.gz`). Drop this one file onto any offline server and run `bash dotfiles-bundle.sh --self-delete && source ~/.bashrc`. It extracts to a temporary directory, runs `install.sh`, automatically deletes `/tmp`, and removes itself.
+- **`dist/dotfiles.tar.gz` (~24 KB):** A clean standard gzipped tarball if you prefer manual extraction.
+
 ### `.bash_profile`
 Read by **login shells** (such as SSH logins or Linux TTY consoles). Its only job is to source `~/.bashrc` so you get the exact same environment whether you log in over SSH or open a local terminal tab.
 
