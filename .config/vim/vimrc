@@ -37,6 +37,7 @@ if has("termguicolors")
 endif
 
 set background=dark
+silent! colorscheme midnight-oasis
 set number relativenumber       " Hybrid line numbers (great for relative jumps)
 set numberwidth=4
 set signcolumn=yes              " Always draw sign column to prevent layout shifts
