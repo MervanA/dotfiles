@@ -24,7 +24,7 @@ set horizontal-scroll-mode off
 set page-completions on
 set print-completions-horizontally off
 
-set completion-prefix-display-length 2
+set completion-prefix-display-length 0
 set completion-query-items 15
 set completion-display-width 4
 set completion-ignore-case on

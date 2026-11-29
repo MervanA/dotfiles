@@ -97,22 +97,22 @@ marks() {
     done < "$_BOOKMARKS_FILE"
 }
 
-# Delete a bookmark
+# Delete a bookmark (matches exact name or stripped trailing slash)
 unmark() {
-    local name="${1:-}"
-    name="${name%/}"
-    if [[ -z "$name" ]]; then
+    local raw="${1:-}"
+    local name="${raw%/}"
+    if [[ -z "$raw" ]]; then
         echo "Usage: unmark <bookmark_name>" >&2
         return 1
     fi
 
     if [[ -f "$_BOOKMARKS_FILE" ]]; then
-        if awk -F'|' -v n="$name" '$1 == n {found=1; exit} END {exit !found}' "$_BOOKMARKS_FILE" 2>/dev/null; then
-            awk -F'|' -v n="$name" '$1 != n' "$_BOOKMARKS_FILE" >| "$_BOOKMARKS_FILE.tmp" 2>/dev/null || true
+        if awk -F'|' -v r="$raw" -v n="$name" '$1 == r || $1 == n {found=1; exit} END {exit !found}' "$_BOOKMARKS_FILE" 2>/dev/null; then
+            awk -F'|' -v r="$raw" -v n="$name" '$1 != r && $1 != n' "$_BOOKMARKS_FILE" >| "$_BOOKMARKS_FILE.tmp" 2>/dev/null || true
             command mv -f "$_BOOKMARKS_FILE.tmp" "$_BOOKMARKS_FILE" 2>/dev/null || true
-            printf "\033[32m✔ Removed bookmark\033[0m '\033[33m%s\033[0m'\n" "$name"
+            printf "\033[32m✔ Removed bookmark\033[0m '\033[33m%s\033[0m'\n" "$raw"
         else
-            printf "\033[31mError:\033[0m Bookmark '\033[33m%s\033[0m' not found.\n" "$name" >&2
+            printf "\033[31mError:\033[0m Bookmark '\033[33m%s\033[0m' not found.\n" "$raw" >&2
             return 1
         fi
     fi

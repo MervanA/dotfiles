@@ -5,12 +5,23 @@
 # Assets directory for custom dircolors and inputrc
 _BASH_ASSETS="${XDG_CONFIG_HOME:-$HOME/.config}/bash/assets"
 
-# Custom dircolors (force Bourne syntax and guarantee no blue-on-green ow/tw blocks)
+# Custom dircolors (force Bourne syntax and completely replace any RHEL/GNU blue-on-green ow/tw)
 if [[ -f "$_BASH_ASSETS/dircolors" ]] && command -v dircolors >/dev/null 2>&1; then
-    eval "$(dircolors -b "$_BASH_ASSETS/dircolors" 2>/dev/null)" || true
+    _dc_out="$(dircolors -b "$_BASH_ASSETS/dircolors" 2>/dev/null || true)"
+    [[ -n "$_dc_out" ]] && eval "$_dc_out"
+    unset _dc_out
 fi
-# Always override default RHEL/GNU blue-on-green (34;42) for world-writable/sticky dirs
-export LS_COLORS="${LS_COLORS:+${LS_COLORS}:}di=01;36:ow=01;33;04:tw=01;36;04:st=01;36"
+# Guarantee no blue-on-green (34;42) or black-on-green (30;42) remains anywhere in LS_COLORS
+# (GNU Readline's colored-stats uses the FIRST matching ow=/tw= entry, so we replace in-place)
+if [[ -n "${LS_COLORS:-}" ]]; then
+    LS_COLORS="${LS_COLORS//ow=34;42/ow=01;33;04}"
+    LS_COLORS="${LS_COLORS//tw=30;42/tw=01;36;04}"
+    LS_COLORS="${LS_COLORS//ow=01;34;42/ow=01;33;04}"
+    LS_COLORS="${LS_COLORS//tw=01;30;42/tw=01;36;04}"
+else
+    LS_COLORS='di=01;36:ln=01;35:ex=01;32:ow=01;33;04:tw=01;36;04:st=01;36'
+fi
+export LS_COLORS
 
 # Load custom inputrc file
 if [[ -f "$_BASH_ASSETS/inputrc" ]]; then
