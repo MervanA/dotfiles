@@ -20,15 +20,17 @@ hi NormalNC         guifg=#C5C9D5 guibg=#26262E ctermfg=251 ctermbg=235
 hi NormalFloat      guifg=#C5C9D5 guibg=#2B2C35 ctermfg=251 ctermbg=236
 hi FloatBorder      guifg=#7E89A0 guibg=#2B2C35 ctermfg=103 ctermbg=236
 hi EndOfBuffer      guifg=#363A45 guibg=#26262E ctermfg=237 ctermbg=235
-hi NonText          guifg=#363A45               ctermfg=237
-hi SpecialKey       guifg=#7E89A0               ctermfg=103
-hi Whitespace       guifg=#363A45               ctermfg=237
+hi NonText          guifg=#454B59               ctermfg=238
+hi SpecialKey       guifg=#454B59               ctermfg=238
+hi Whitespace       guifg=#454B59               ctermfg=238
 hi Cursor           guifg=#26262E guibg=#FFF01F ctermfg=235 ctermbg=226
 hi CursorLine       guibg=#2E313B               ctermbg=236 cterm=NONE
 hi CursorColumn     guibg=#2E313B               ctermbg=236
 hi ColorColumn      guibg=#2E313B               ctermbg=236
-hi LineNr           guifg=#7E89A0 guibg=#26262E ctermfg=103 ctermbg=235
-hi CursorLineNr     guifg=#EBEDEB guibg=#2E313B gui=bold ctermfg=255 ctermbg=236 cterm=bold
+hi LineNr           guifg=#565E70 guibg=#26262E ctermfg=240 ctermbg=235
+hi LineNrAbove      guifg=#565E70 guibg=#26262E ctermfg=240 ctermbg=235
+hi LineNrBelow      guifg=#565E70 guibg=#26262E ctermfg=240 ctermbg=235
+hi CursorLineNr     guifg=#FFF01F guibg=#2E313B gui=bold ctermfg=226 ctermbg=236 cterm=bold
 hi SignColumn       guifg=#7E89A0 guibg=#26262E ctermfg=103 ctermbg=235
 hi FoldColumn       guifg=#7E89A0 guibg=#26262E ctermfg=103 ctermbg=235
 hi Folded           guifg=#7E89A0 guibg=#363A45 ctermfg=103 ctermbg=237
@@ -71,7 +73,7 @@ hi DiffDelete       guifg=#EE5D5D guibg=#3D2429 ctermfg=203 ctermbg=52
 hi DiffText         guibg=#2450A6               ctermbg=25
 
 " Syntax Highlighting
-hi Comment          guifg=#7E89A0 gui=italic    ctermfg=103 cterm=italic
+hi Comment          guifg=#8590A8 gui=italic    ctermfg=103 cterm=italic
 hi Constant         guifg=#F59632               ctermfg=208
 hi String           guifg=#F5C864               ctermfg=221
 hi Character        guifg=#F59632               ctermfg=208
@@ -100,7 +102,7 @@ hi Special          guifg=#F59632               ctermfg=208
 hi SpecialChar      guifg=#F59632               ctermfg=208
 hi Tag              guifg=#00B874               ctermfg=36
 hi Delimiter        guifg=#A9ABA9               ctermfg=248
-hi SpecialComment   guifg=#7E89A0 gui=italic    ctermfg=103 cterm=italic
+hi SpecialComment   guifg=#8590A8 gui=italic    ctermfg=103 cterm=italic
 hi Debug            guifg=#EE5D5D               ctermfg=203
 hi Underlined       guifg=#6592EB gui=underline ctermfg=69 cterm=underline
 hi Ignore           guifg=#7E89A0               ctermfg=103
@@ -153,14 +155,14 @@ if has('nvim')
   hi! link @lsp.type.macro    Macro
 
   let g:terminal_color_0  = '#363A45'
-  let g:terminal_color_1  = '#A42222'
-  let g:terminal_color_2  = '#007047'
+  let g:terminal_color_1  = '#D64242'
+  let g:terminal_color_2  = '#009C63'
   let g:terminal_color_3  = '#F59632'
-  let g:terminal_color_4  = '#2450A6'
-  let g:terminal_color_5  = '#87469B'
+  let g:terminal_color_4  = '#497AE0'
+  let g:terminal_color_5  = '#A868BD'
   let g:terminal_color_6  = '#058494'
   let g:terminal_color_7  = '#A9ABA9'
-  let g:terminal_color_8  = '#7E89A0'
+  let g:terminal_color_8  = '#8590A8'
   let g:terminal_color_9  = '#EE5D5D'
   let g:terminal_color_10 = '#00B874'
   let g:terminal_color_11 = '#F5C864'
