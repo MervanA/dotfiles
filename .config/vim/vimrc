@@ -41,12 +41,12 @@ endif
 
 set background=dark
 silent! colorscheme midnight-oasis
-set number relativenumber       " Hybrid line numbers (great for relative jumps)
+set number relativenumber       " Hybrid line numbers (toggle with <F1>)
 set numberwidth=4
 if exists('+signcolumn')
-    set signcolumn=yes          " Always draw sign column to prevent layout shifts (Vim 8+)
+    set signcolumn=no           " Keep left gutter slim (no empty sign column)
 endif
-set cursorline                  " Highlight current line
+set nocursorline                " Clean view by default (toggle with <F3>)
 set showmatch                   " Highlight matching brackets [{()}]
 set matchtime=2
 set laststatus=2                " Always show statusline
@@ -56,8 +56,9 @@ set ruler                       " Show cursor position
 set scrolloff=8                 " Keep 8 lines above/below cursor when scrolling
 set sidescrolloff=8
 set display+=lastline
-set list                        " Show invisible characters cleanly
-set listchars=tab:→\ ,trail:•,extends:›,precedes:‹,nbsp:␣
+set nolist                      " Hide invisible chars by default (toggle with <F2>)
+set listchars=space:·,tab:->\ ,eol:¬,trail:⋅,extends:❯,precedes:❮
+set showbreak=↪
 
 " Cursor shape switching in terminal:
 " Beam in insert mode, Block in normal mode
@@ -232,6 +233,11 @@ nnoremap <C-d> <C-d>zz
 nnoremap <C-u> <C-u>zz
 nnoremap n nzzzv
 nnoremap N Nzzzv
+
+" Quick UI toggles (line numbers, invisible chars, cursorline/column)
+nnoremap <silent> <F1> :set number! relativenumber!<CR>
+nnoremap <silent> <F2> :set list!<CR>
+nnoremap <silent> <F3> :set cursorline! cursorcolumn!<CR>
 
 " Quick Terminal toggle inside Vim (Vim 8+ / Neovim)
 if has('terminal') || has('nvim')
