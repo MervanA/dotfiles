@@ -46,7 +46,12 @@ set numberwidth=4
 if exists('+signcolumn')
     set signcolumn=no           " Keep left gutter slim (no empty sign column)
 endif
-set nocursorline                " Clean view by default (toggle with <F3>)
+if exists('+cursorlineopt')
+    set cursorline
+    set cursorlineopt=number    " Highlight only the current line number (no horizontal bar)
+else
+    set nocursorline            " Clean view by default (toggle with <F3>)
+endif
 set showmatch                   " Highlight matching brackets [{()}]
 set matchtime=2
 set laststatus=2                " Always show statusline
@@ -234,10 +239,14 @@ nnoremap <C-u> <C-u>zz
 nnoremap n nzzzv
 nnoremap N Nzzzv
 
-" Quick UI toggles (line numbers, invisible chars, cursorline/column)
+" Quick UI toggles (line numbers, invisible chars, cursorline bar)
 nnoremap <silent> <F1> :set number! relativenumber!<CR>
 nnoremap <silent> <F2> :set list!<CR>
-nnoremap <silent> <F3> :set cursorline! cursorcolumn!<CR>
+if exists('+cursorlineopt')
+    nnoremap <silent> <F3> :let &cursorlineopt = (&cursorlineopt ==# 'number' ? 'both' : 'number')<CR>
+else
+    nnoremap <silent> <F3> :set cursorline! cursorcolumn!<CR>
+endif
 
 " Quick Terminal toggle inside Vim (Vim 8+ / Neovim)
 if has('terminal') || has('nvim')
