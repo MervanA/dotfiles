@@ -3,19 +3,28 @@
 #+ Eliminates unreadable dark-blue on black and jarring sticky/777 background blocks
 #+------------------------------------------------------------------------------+
 
+COLORTERM ?*
 TERM *color*
+TERM *256*
+TERM *truecolor*
+TERM *rgb*
 TERM alacritty*
-TERM ansi
+TERM ansi*
 TERM console
+TERM foot*
+TERM ghostty*
 TERM gnome*
+TERM kitty*
 TERM konsole*
 TERM linux*
+TERM mintty*
 TERM rxvt*
 TERM screen*
 TERM st*
 TERM terminator
 TERM tmux*
-TERM vt100
+TERM vt*
+TERM wezterm*
 TERM xterm*
 
 # Global Attributes
@@ -29,11 +38,11 @@ FILE                    00          # Regular files
 DIR                     01;36       # Directories: Bright Cyan (bold, high-contrast, perfectly visible)
 LINK                    01;35       # Symbolic links: Bright Magenta
 MULTIHARDLINK           00;36       # Multi-hardlink files: Cyan
-FIFO                    40;33       # Pipe: Yellow on default background
+FIFO                    00;33       # Pipe: Yellow on default background
 SOCK                    01;35       # Socket: Bold Magenta
 DOOR                    01;35       # Door
-BLK                     40;33;01    # Block device: Bold Yellow
-CHR                     40;33;01    # Character device: Bold Yellow
+BLK                     01;33       # Block device: Bold Yellow
+CHR                     01;33       # Character device: Bold Yellow
 ORPHAN                  01;31       # Broken symlink: Bold Red (no blinking)
 MISSING                 01;31       # Missing target: Bold Red
 SETUID                  37;41       # Setuid: White on Red

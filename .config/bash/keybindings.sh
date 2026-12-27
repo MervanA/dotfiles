@@ -5,27 +5,37 @@
 # Assets directory for custom dircolors and inputrc
 _BASH_ASSETS="${XDG_CONFIG_HOME:-$HOME/.config}/bash/assets"
 
-# Custom dircolors (force Bourne syntax and completely replace any RHEL/GNU blue-on-green ow/tw)
+# Custom dircolors (force Bourne syntax and completely eliminate blue-on-green ow/tw)
 if [[ -f "$_BASH_ASSETS/dircolors" ]] && command -v dircolors >/dev/null 2>&1; then
     _dc_out="$(dircolors -b "$_BASH_ASSETS/dircolors" 2>/dev/null || true)"
     [[ -n "$_dc_out" ]] && eval "$_dc_out"
     unset _dc_out
 fi
-# Guarantee no blue-on-green (34;42) or black-on-green (30;42) remains anywhere in LS_COLORS
-# (GNU Readline's colored-stats uses the FIRST matching ow=/tw= entry, so we replace in-place)
+
+# Guarantee clean, high-contrast ow=/tw=/st= entries in LS_COLORS for BOTH `ls` and
+# GNU Readline's `colored-stats` tab-completion (strips any legacy/distro/missing
+# blue-on-green 34;42 or black-on-green 30;42 values and injects a single clean entry).
 if [[ -n "${LS_COLORS:-}" ]]; then
-    LS_COLORS="${LS_COLORS//ow=34;42/ow=01;33;04}"
-    LS_COLORS="${LS_COLORS//tw=30;42/tw=01;36;04}"
-    LS_COLORS="${LS_COLORS//ow=01;34;42/ow=01;33;04}"
-    LS_COLORS="${LS_COLORS//tw=01;30;42/tw=01;36;04}"
+    _ls_clean=""
+    IFS=':' read -ra _ls_tokens <<< "$LS_COLORS"
+    for _ls_tok in "${_ls_tokens[@]}"; do
+        case "$_ls_tok" in
+            ''|ow=*|tw=*|st=*) continue ;;
+            *) _ls_clean+="${_ls_tok}:" ;;
+        esac
+    done
+    LS_COLORS="${_ls_clean}ow=01;33;04:tw=01;36;04:st=01;36:"
+    unset _ls_clean _ls_tokens _ls_tok
 else
-    LS_COLORS='di=01;36:ln=01;35:ex=01;32:ow=01;33;04:tw=01;36;04:st=01;36'
+    LS_COLORS='rs=0:di=01;36:ln=01;35:ex=01;32:ow=01;33;04:tw=01;36;04:st=01;36:'
 fi
 export LS_COLORS
 
-# Load custom inputrc file
+# Load custom inputrc file (and toggle colored-stats to force Readline to re-parse LS_COLORS)
 if [[ -f "$_BASH_ASSETS/inputrc" ]]; then
     bind -f "$_BASH_ASSETS/inputrc" 2>/dev/null
+    bind 'set colored-stats off' 2>/dev/null
+    bind 'set colored-stats on' 2>/dev/null
 fi
 
 # Enable Vi editing mode

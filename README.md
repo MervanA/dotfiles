@@ -94,7 +94,7 @@ dotfiles-uninstall --restore    # Remove dotfiles and restore ~/.dotfiles_backup
 
 ## Highlights
 
-- **Signature 2-Line Bash Prompt:** `┌[path (branch*) | cached-ip | user]` / `└[$ ` harmonized bit-for-bit with Tmux colors (IP cached once per session for fast NFS/enterprise servers).
+- **Signature 2-Line Bash Prompt:** `┌[(venv) path (branch+*? ↑n↓m) | IP | user]` / `└[&2 ✗1 $ ` harmonized bit-for-bit with Tmux colors—with `PROMPT_DIRTRIM=3`, zero-overhead contextual indicators (venv/conda, background jobs, non-zero exit status, root-in-red), NFS/legacy-Git-safe status, cached IPv4 resolution (`prompt-refresh-ip`, `DOTFILES_PROMPT_IP`), and safe `PROMPT_COMMAND` chaining (`zoxide`, `direnv`, `starship`, `history -a`).
 - **Hybrid Vi + Emacs Editing:** Vi mode with cursor shape switching, Emacs shortcuts in insert mode (`Ctrl-A/E/K/U/W/L/R`), prefix history search on `↑`/`↓`, `autocd`, and instant `Ctrl-Z` Vim ⇄ Shell toggling.
 - **Unified `bm` Bookmarks, `twork` & Rsync Fleet Sync:** `bm` (`bm add`, `bm <name>`, `bm rm`, `bm clear`), zero-plugin `twork <dev|ops|monitor>` Tmux layout launcher, `sync-to`/`sync-from`/`sync-cluster`, `bak`, and auto-naming `ssh` windows inside Tmux.
 - **Zero-Jump Tmux Copy & Paste (Tmux 2.x & 3.x):** Mouse drag, single-click, double-click, triple-click, and `y` copy to Tmux + host OS clipboard (OSC 52 + `tmux-copy`) without snapping back to the bottom prompt.
