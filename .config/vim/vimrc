@@ -61,12 +61,12 @@ set ruler                       " Show cursor position
 set scrolloff=8                 " Keep 8 lines above/below cursor when scrolling
 set sidescrolloff=8
 set display+=lastline
-set nolist                      " Hide invisible chars by default (toggle with <F2>)
+set list                        " Show tabs & trailing spaces cleanly (toggle with <F2>)
 try
-    set listchars=space:·,tab:->\ ,eol:¬,trail:⋅,extends:❯,precedes:❮
+    set listchars=tab:→\ ,trail:•,extends:›,precedes:‹,nbsp:␣
 catch /^Vim\%((\a\+)\)\=:E474/
-    " Fallback for legacy Vim (< 7.4.710) without `space:` or 3-char `tab:`
-    set listchars=tab:>-,eol:¬,trail:·,extends:>,precedes:<
+    " ASCII fallback for legacy Vim or non-UTF-8 locales
+    set listchars=tab:>-,trail:.,extends:>,precedes:<
 endtry
 set showbreak=↪
 
