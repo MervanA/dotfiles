@@ -31,11 +31,14 @@ else
 fi
 export LS_COLORS
 
-# Load custom inputrc file (and toggle colored-stats to force Readline to re-parse LS_COLORS)
+# Export INPUTRC *before* the first `bind` call!
+# GNU Readline only calls _rl_parse_colors() inside rl_initialize() when
+# `colored-stats` is already `on` in INPUTRC during initial Readline init.
+# Setting INPUTRC after `bind` runs causes Readline to ignore LS_COLORS and
+# fall back to hardcoded defaults (blue-on-green ow=34;42).
 if [[ -f "$_BASH_ASSETS/inputrc" ]]; then
+    export INPUTRC="$_BASH_ASSETS/inputrc"
     bind -f "$_BASH_ASSETS/inputrc" 2>/dev/null
-    bind 'set colored-stats off' 2>/dev/null
-    bind 'set colored-stats on' 2>/dev/null
 fi
 
 # Enable Vi editing mode
