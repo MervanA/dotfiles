@@ -20,9 +20,9 @@ hi NormalNC         guifg=#C5C9D5 guibg=#26262E ctermfg=251 ctermbg=235
 hi NormalFloat      guifg=#C5C9D5 guibg=#2B2C35 ctermfg=251 ctermbg=236
 hi FloatBorder      guifg=#7E89A0 guibg=#2B2C35 ctermfg=103 ctermbg=236
 hi EndOfBuffer      guifg=#363A45 guibg=#26262E ctermfg=237 ctermbg=235
-hi NonText          guifg=#6E768A               ctermfg=243
-hi SpecialKey       guifg=#6E768A               ctermfg=243
-hi Whitespace       guifg=#6E768A               ctermfg=243
+hi NonText          guifg=#454B59               ctermfg=238
+hi SpecialKey       guifg=#454B59               ctermfg=238
+hi Whitespace       guifg=#454B59               ctermfg=238
 hi Cursor           guifg=#26262E guibg=#FFF01F ctermfg=235 ctermbg=226
 hi CursorLine       guibg=#2E313B               ctermbg=236 cterm=NONE
 hi CursorColumn     guibg=#2E313B               ctermbg=236
