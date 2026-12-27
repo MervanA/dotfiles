@@ -194,18 +194,6 @@ _build_prompt() {
     local git_info
     git_info="$(_get_git_info)"
 
-    # Background jobs count (only shown when > 0, zero external forks)
-    local jobs_segment="" _jp _jline _jcount=0
-    _jp="$(jobs -p 2>/dev/null)"
-    if [[ -n "$_jp" ]]; then
-        while IFS= read -r _jline; do
-            [[ -n "$_jline" ]] && (( _jcount++ ))
-        done <<< "$_jp"
-        if (( _jcount > 0 )); then
-            jobs_segment="${c_yellow}&${_jcount}${c_reset} "
-        fi
-    fi
-
     # Non-zero exit status indicator + prompt symbol color
     local err_segment="" c_prompt="$c_gray"
     if (( exit_code != 0 )); then
@@ -215,7 +203,7 @@ _build_prompt() {
 
     # Signature 2-line layout:
     # ┌[(venv) path (branch+*? ↑n↓m) | [SERVER] IP | user]
-    # └[&2 ✗1 $ 
+    # └[✗1 $ 
     PS1="${c_yellow}┌[${c_reset}"
     PS1+="${venv_prefix}${c_green}\w${c_reset}${git_info}"
     PS1+="${c_gray} | ${c_reset}"
@@ -224,7 +212,7 @@ _build_prompt() {
     PS1+="${c_user}\u${c_reset}"
     PS1+="${c_yellow}]${c_reset}\n"
     PS1+="${c_yellow}└[${c_reset}"
-    PS1+="${jobs_segment}${err_segment}${c_prompt}\\$ ${c_reset}"
+    PS1+="${err_segment}${c_prompt}\\$ ${c_reset}"
 }
 
 # Safely chain PROMPT_COMMAND (supports Bash 5.1+ arrays and legacy strings):

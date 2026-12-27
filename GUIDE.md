@@ -199,10 +199,10 @@ Builds the classic two-line prompt via safely chained `PROMPT_COMMAND`:
 
 ```text
 ┌[(venv) ~/.../dotfiles (main+*? ↑1) | 10.255.255.254 | merva]
-└[&1 ✗1 $ 
+└[✗1 $ 
 ```
 
-*(When idle/clean with no venv, jobs, or error, it renders identically to the classic `┌[path (branch) | IP | user]` / `└[$ ` layout.)*
+*(When idle/clean with no venv or error, it renders identically to the classic `┌[path (branch) | IP | user]` / `└[$ ` layout.)*
 
 - **Why `\[` and `\]` around colors?** Bash needs to know which characters are invisible ANSI escape codes. Without `\[...\]`, Bash miscalculates line width and wraps long commands over the start of the same line.
 - **Native Path Truncation:** Sets `PROMPT_DIRTRIM=3` (configurable via `PROMPT_DIRTRIM` in `~/.bashrc.local`) so deep paths shorten to `~/.../a/b/c` with zero subshells.
@@ -210,7 +210,6 @@ Builds the classic two-line prompt via safely chained `PROMPT_COMMAND`:
   - **Non-zero exit code:** Captured first in `_build_prompt`; displays `✗N` on Line 2 and turns `$` red only when the last command failed.
   - **Root awareness:** Highlights `\u` in red when `EUID == 0`, blue otherwise.
   - **Python venv / Conda:** Disables default PS1 mangling (`VIRTUAL_ENV_DISABLE_PROMPT=1`, `CONDA_CHANGEPS1=false`) and renders `(env)` in cyan at the start of Line 1.
-  - **Background jobs:** Shows `&N` on Line 2 only when background jobs are active.
 - **Enhanced Git Status (`_get_git_info`):** Single `GIT_OPTIONAL_LOCKS=0 git status --porcelain=v1 -b` call showing branch (or `@short-sha` on detached HEAD), staged (`+`), unstaged (`*`), untracked (`?`), and ahead/behind (`↑n↓m`). Set `DOTFILES_GIT_NO_DIRTY=1` or `git config --bool bash.hideDirty true` for fast branch-only mode on huge/NFS repos.
 - **Dynamic IPv4 (`_get_ip_address` & `prompt-refresh-ip`):** Prefers primary outbound IPv4 via `ip -4 route get`, falls back to `hostname -I` (filtering out IPv6, loopback, link-local, and Docker bridges) and `ip -4 addr`. Cached once per session; run `prompt-refresh-ip` to re-query (e.g., after VPN changes) or set `DOTFILES_PROMPT_IP` to override statically.
 - **Safe `PROMPT_COMMAND` Chaining:** Supports both Bash 5.1+ array and legacy string `PROMPT_COMMAND`, prepending `_build_prompt` (so `$?` is captured before `zoxide`/`direnv` run), appending `history -a`, and automatically stepping aside when `USE_STARSHIP=1` is enabled.

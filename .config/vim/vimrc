@@ -62,7 +62,12 @@ set scrolloff=8                 " Keep 8 lines above/below cursor when scrolling
 set sidescrolloff=8
 set display+=lastline
 set nolist                      " Hide invisible chars by default (toggle with <F2>)
-set listchars=space:·,tab:->\ ,eol:¬,trail:⋅,extends:❯,precedes:❮
+try
+    set listchars=space:·,tab:->\ ,eol:¬,trail:⋅,extends:❯,precedes:❮
+catch /^Vim\%((\a\+)\)\=:E474/
+    " Fallback for legacy Vim (< 7.4.710) without `space:` or 3-char `tab:`
+    set listchars=tab:>-,eol:¬,trail:·,extends:>,precedes:<
+endtry
 set showbreak=↪
 
 " Cursor shape switching in terminal:
